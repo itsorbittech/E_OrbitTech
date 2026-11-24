@@ -291,7 +291,7 @@ class StoreProductRequest extends FormRequest
             'tags' => 'nullable|array',
             'tags.*' => 'exists:tags,_id',
             'images' => $this->isMethod('POST') ? 'required|array|min:1' : 'nullable|array',
-            'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp,heic,heif|mimetypes:image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif|max:2048',
             'is_active' => 'sometimes|boolean',
             'is_featured' => 'sometimes|boolean',
             'is_new' => 'sometimes|boolean',
@@ -316,7 +316,7 @@ class StoreProductRequest extends FormRequest
             'variants.*.is_active' => 'nullable|boolean',
             'variants.*.attribute_values' => 'nullable|array|max:20',
             'variants.*.attribute_values.*' => ['string', Rule::exists('attribute_values', '_id')],
-            'variants.*.image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'variants.*.image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp,heic,heif|mimetypes:image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif|max:2048',
         ];
     }
 

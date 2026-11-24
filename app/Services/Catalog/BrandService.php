@@ -104,6 +104,25 @@ class BrandService
         return $brand;
     }
 
+    public function toggleHome(Brand $brand): Brand
+    {
+        $oldValues = $brand->toArray();
+        $brand->update(['show_on_home' => ! $brand->show_on_home]);
+
+        CatalogCache::forgetBrands();
+
+        $this->auditService->log(
+            user: auth()->guard('admin')->user(),
+            action: 'updated',
+            entity: Brand::class,
+            entityId: $brand->getKey(),
+            oldValues: $oldValues,
+            newValues: $brand->fresh()->toArray()
+        );
+
+        return $brand;
+    }
+
     public function delete(string $id): bool
     {
         $brand = Brand::findOrFail($id);

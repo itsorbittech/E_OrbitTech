@@ -124,4 +124,11 @@ class BrandController extends Controller
 
         return back()->with('success', 'Brand status updated.');
     }
+
+    public function toggleHome(Brand $brand)
+    {
+        $this->brandService->toggleHome($brand);
+
+        return back()->with('success', 'Brand home visibility updated.');
+    }
 }

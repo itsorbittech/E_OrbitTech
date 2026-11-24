@@ -55,6 +55,13 @@
                 </label>
             </div>
         </div>
+        <div class="flex items-center">
+            <label class="flex items-center gap-2 cursor-pointer">
+                <input type="hidden" name="show_on_home" value="0">
+                <input type="checkbox" name="show_on_home" value="1" {{ old('show_on_home', $brand->show_on_home) ? 'checked' : '' }} class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)]">
+                <span class="text-sm text-[var(--color-ink)]">Show on Home Page</span>
+            </label>
+        </div>
         <div>
             <label class="block text-sm font-medium text-[var(--color-ink)] mb-1">Meta Title</label>
             <input type="text" name="meta_title" value="{{ old('meta_title', $brand->meta_title) }}" class="w-full border hairline bg-[var(--color-paper)] px-4 py-2.5 focus:outline-none focus:border-[var(--color-ink)] @error('meta_title') border-[var(--color-red)] @enderror">

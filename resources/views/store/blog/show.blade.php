@@ -23,6 +23,7 @@
         ->first();
 @endphp
 
+@section('content')
 @push('styles')
 <style>
     .blog-content { font-size: 17px; line-height: 1.85; color: #363636; }

@@ -20,7 +20,9 @@
                     <li><a href="{{ route('shop') }}" class="hover:text-white transition">Shop</a></li>
                     <li><a href="{{ route('shop', ['sort' => 'newest']) }}" class="hover:text-white transition">New Arrivals</a></li>
                     <li><a href="{{ route('shop', ['sort' => 'best_selling']) }}" class="hover:text-white transition">Best Sellers</a></li>
-                    <li><a href="{{ route('affiliate') }}" class="hover:text-white transition">Affiliate Program</a></li>
+                    @if(affiliate_enabled())
+                        <li><a href="{{ route('affiliate') }}" class="hover:text-white transition">Affiliate Program</a></li>
+                    @endif
                     @if(setting('blogs_enabled'))
                         <li><a href="{{ route('blog.index') }}" class="hover:text-white transition">Blog</a></li>
                     @endif
@@ -35,9 +37,8 @@
                     <li><a href="{{ route('page.show', 'contact') }}" class="hover:text-white transition">Contact Us</a></li>
                     <li><a href="{{ route('faq') }}" class="hover:text-white transition">FAQs</a></li>
                     <!-- <li><a href="{{ route('page.show', 'shipping-policy') }}" class="hover:text-white transition">Shipping & Returns</a></li> -->
-                     <li><a href="{{ route('page.show', 'peptide-storage') }}" class="hover:text-white transition">Peptide Storage</a></li>
-                      <li><a href="{{ route('page.show', 'return-policy') }}" class="hover:text-white transition">Return Policy</a></li>
-                       <li><a href="{{ route('page.show', 'delivery-info') }}" class="hover:text-white transition">Delivery Information</a></li>
+<li><a href="{{ route('page.show', 'return-policy') }}" class="hover:text-white transition">Return Policy</a></li>
+                        <li><a href="{{ route('page.show', 'delivery-info') }}" class="hover:text-white transition">Delivery Information</a></li>
                 </ul>
             </div>
 

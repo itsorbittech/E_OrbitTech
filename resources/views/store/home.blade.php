@@ -253,46 +253,23 @@
 @endif
 
 {{-- Trust / Benefits --}}
+@if(setting('trust_section_enabled', '1'))
 <section class="bg-[var(--color-ink)] text-white py-12">
     <div class="max-w-full mx-auto px-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div class="flex items-center gap-4">
-                <div class="w-12 h-12 border border-[var(--color-red)] flex items-center justify-center flex-shrink-0">
-                    <i class="fa-solid fa-truck text-2xl text-[var(--color-red)]"></i>
+            @foreach(\App\Models\TrustBenefit::where('is_active', true)->orderBy('sort_order')->get() as $benefit)
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 border border-[var(--color-red)] flex items-center justify-center flex-shrink-0">
+                        <i class="{{ $benefit->icon }} text-2xl text-[var(--color-red)]"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold">{{ $benefit->title }}</h4>
+                        <p class="text-sm text-white/60">{{ $benefit->description }}</p>
+                    </div>
                 </div>
-                <div>
-                    <h4 class="font-semibold">Cash on Delivery</h4>
-                    <p class="text-sm text-white/60">Pay when you receive</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-4">
-                <div class="w-12 h-12 border border-[var(--color-red)] flex items-center justify-center flex-shrink-0">
-                    <i class="fa-solid fa-shield-halved text-2xl text-[var(--color-red)]"></i>
-                </div>
-                <div>
-                    <h4 class="font-semibold">Secure Payment</h4>
-                    <p class="text-sm text-white/60">100% secure checkout</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-4">
-                <div class="w-12 h-12 border border-[var(--color-red)] flex items-center justify-center flex-shrink-0">
-                    <i class="fa-solid fa-rotate-left text-2xl text-[var(--color-red)]"></i>
-                </div>
-                <div>
-                    <h4 class="font-semibold">Easy Returns</h4>
-                    <p class="text-sm text-white/60">30-day return policy</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-4">
-                <div class="w-12 h-12 border border-[var(--color-red)] flex items-center justify-center flex-shrink-0">
-                    <i class="fa-solid fa-headset text-2xl text-[var(--color-red)]"></i>
-                </div>
-                <div>
-                    <h4 class="font-semibold">24/7 Support</h4>
-                    <p class="text-sm text-white/60">Dedicated support</p>
-                </div>
-            </div>
+            @endforeach
         </div>
     </div>
 </section>
+@endif
 @endsection

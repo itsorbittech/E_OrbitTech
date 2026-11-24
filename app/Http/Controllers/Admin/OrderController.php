@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\Setting;
 use App\Services\Order\OrderService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -140,5 +141,33 @@ class OrderController extends Controller
         if (! $admin || ! $admin->hasPermission($permission)) {
             abort(403, "You do not have the '{$permission}' permission.");
         }
+    }
+
+    public function settings()
+    {
+        $settings = [
+            'order_prefix' => setting('order_prefix', 'ORD'),
+            'invoice_prefix' => setting('invoice_prefix', 'INV'),
+            'low_stock_threshold' => setting('low_stock_threshold', 5),
+        ];
+
+        return view('admin.orders.settings', compact('settings'));
+    }
+
+    public function updateSettings(Request $request)
+    {
+        $request->validate([
+            'order_prefix' => 'nullable|string|max:20',
+            'invoice_prefix' => 'nullable|string|max:20',
+            'low_stock_threshold' => 'nullable|integer|min:0',
+        ]);
+
+        Setting::put('order_prefix', $request->input('order_prefix', 'ORD'), 'order');
+        Setting::put('invoice_prefix', $request->input('invoice_prefix', 'INV'), 'order');
+        Setting::put('low_stock_threshold', $request->input('low_stock_threshold', 5), 'inventory');
+        setting_forget();
+
+        return redirect()->route('admin.orders.settings')
+            ->with('success', 'Order settings saved successfully.');
     }
 }

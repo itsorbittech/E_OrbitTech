@@ -104,9 +104,9 @@
                             <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2 text-sm hover:bg-[var(--color-paper-dim)] text-[var(--color-ink)]">Dashboard</a>
                             <a href="{{ route('admin.settings.index') }}" class="block px-4 py-2 text-sm hover:bg-[var(--color-paper-dim)] text-[var(--color-ink)]">Settings</a>
                             <hr class="my-1 border-[var(--color-line)]">
-                                <form method="POST" action="{{ route('admin.logout') }}">
-                                @csrf
-                                <button type="submit" class="w-full text-left px-4 py-2 text-sm hover:bg-[var(--color-paper-dim)] text-[var(--color-red)]">Logout</button>
+                            <form method="POST" action="{{ route('admin.logout') }}">
+                            @csrf
+                            <button type="submit" class="w-full text-left px-4 py-2 text-sm hover:bg-[var(--color-paper-dim)] text-[var(--color-red)]">Logout</button>
                             </form>
                         </div>
                     </div>

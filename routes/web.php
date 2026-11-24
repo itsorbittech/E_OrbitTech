@@ -53,7 +53,7 @@ Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
 Route::get('/ref/{code}', [ReferralController::class, 'go'])->name('referral.go');
 
 // Affiliate program landing page
-Route::get('/affiliate', [StoreAffiliateController::class, 'landing'])->name('affiliate');
+Route::get('/affiliate', [StoreAffiliateController::class, 'landing'])->name('affiliate')->middleware('affiliate.enabled');
 
 // Contact
 Route::get('/contact', fn () => view('store.pages.contact'))->name('store.contact');
@@ -262,8 +262,8 @@ Route::middleware(['auth'])->prefix('customer')->group(function () {
     Route::get('/reviews/{review}/edit', [ReviewController::class, 'edit'])->name('customer.reviews.edit');
     Route::put('/reviews/{review}', [ReviewController::class, 'update'])->name('customer.reviews.update');
     Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('customer.reviews.destroy');
-    Route::get('/affiliate', [CustomerAffiliateController::class, 'index'])->name('customer.affiliate');
-    Route::post('/affiliate/apply', [CustomerAffiliateController::class, 'apply'])->name('customer.affiliate.apply');
+    Route::get('/affiliate', [CustomerAffiliateController::class, 'index'])->name('customer.affiliate')->middleware('affiliate.enabled');
+    Route::post('/affiliate/apply', [CustomerAffiliateController::class, 'apply'])->name('customer.affiliate.apply')->middleware('affiliate.enabled');
 });
 
 // Checkout Routes (Auth or Guest)

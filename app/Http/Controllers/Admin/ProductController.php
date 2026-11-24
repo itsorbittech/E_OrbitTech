@@ -216,4 +216,38 @@ class ProductController extends Controller
 
         return back()->with('success', 'Selected images deleted.');
     }
+
+    public function toggleImagePublic(Product $product, ProductImage $image)
+    {
+        abort_if($image->product_id !== $product->getKey(), 403);
+
+        $image->update(['is_public' => !$image->is_public]);
+
+        return back()->with('success', 'Image visibility updated.');
+    }
+
+    public function updateImageCrop(Request $request, Product $product, ProductImage $image)
+    {
+        abort_if($image->product_id !== $product->getKey(), 403);
+
+        $data = $request->isJson() ? $request->json()->all() : $request->all();
+
+        $request->validate([
+            'crop_data' => 'required',
+        ]);
+
+        $cropData = is_string($data['crop_data']) ? json_decode($data['crop_data'], true) : $data['crop_data'];
+        $this->productService->cropImage($image, $cropData);
+
+        return response()->json(['success' => true, 'url' => asset('storage/' . $image->path)]);
+    }
+
+    public function rotateImage(Product $product, ProductImage $image)
+    {
+        abort_if($image->product_id !== $product->getKey(), 403);
+
+        $this->productService->rotateImage($image);
+
+        return back()->with('success', 'Image rotated.');
+    }
 }

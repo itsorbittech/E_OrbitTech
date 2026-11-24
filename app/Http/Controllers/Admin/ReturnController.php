@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\ReturnStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Setting;
 use App\Models\ProductReturn as ReturnModel;
 use App\Services\Return\ReturnService;
 use Illuminate\Http\Request;
@@ -96,5 +97,27 @@ class ReturnController extends Controller
         $return->update(['admin_note' => $request->input('admin_note')]);
 
         return back()->with('success', 'Note saved successfully.');
+    }
+
+    public function settings()
+    {
+        $settings = [
+            'returns_enabled' => setting('returns_enabled', '1'),
+        ];
+
+        return view('admin.returns.settings', compact('settings'));
+    }
+
+    public function updateSettings(Request $request)
+    {
+        $request->validate([
+            'returns_enabled' => 'nullable|boolean',
+        ]);
+
+        Setting::put('returns_enabled', $request->boolean('returns_enabled') ? '1' : '0', 'checkout');
+        setting_forget();
+
+        return redirect()->route('admin.returns.settings')
+            ->with('success', 'Returns settings saved successfully.');
     }
 }

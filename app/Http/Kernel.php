@@ -110,5 +110,6 @@ class Kernel extends HttpKernel
         'customer' => CustomerMiddleware::class,
         'redirect-to-installer' => RedirectToInstaller::class,
         'guest_or_customer' => GuestOrCustomer::class,
+        'affiliate.enabled' => \App\Http\Middleware\AffiliateEnabled::class,
     ];
 }

@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Store;
 
 use App\Http\Controllers\Controller;
+use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
-    public function show(Category $category)
+    public function show(Request $request, Category $category)
     {
         abort_unless($category->is_active, 404);
 
@@ -20,7 +22,24 @@ class CategoryController extends Controller
             ->published()
             ->whereHas('categories', fn ($q) => $q->where('categories._id', $category->getKey()));
 
-        $sort = request('sort', 'default');
+        // Brand filter
+        $brandSlugs = $request->input('brands', []);
+        if (! empty($brandSlugs)) {
+            $brandIds = Brand::whereIn('slug', $brandSlugs)->pluck('_id');
+            $query->whereHas('brands', fn ($q) => $q->whereIn('brands._id', $brandIds));
+        }
+
+        // Price range filter
+        $minPrice = $request->input('min_price');
+        $maxPrice = $request->input('max_price');
+        if ($minPrice !== null && $minPrice !== '') {
+            $query->where('base_price', '>=', (float) $minPrice);
+        }
+        if ($maxPrice !== null && $maxPrice !== '') {
+            $query->where('base_price', '<=', (float) $maxPrice);
+        }
+
+        $sort = $request->input('sort', 'default');
         match ($sort) {
             'newest' => $query->latest(),
             'price_asc' => $query->orderBy('base_price'),

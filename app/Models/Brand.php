@@ -26,6 +26,7 @@ class Brand extends PrefixedModel
         'website',
         'description',
         'is_active',
+        'show_on_home',
         'sort_order',
         'meta_title',
         'meta_description',
@@ -35,6 +36,7 @@ class Brand extends PrefixedModel
     {
         return [
             'is_active' => 'boolean',
+            'show_on_home' => 'boolean',
             'sort_order' => 'integer',
         ];
     }

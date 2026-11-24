@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Setting;
 use App\Models\ShippingMethod;
 use App\Models\ShippingRule;
 use App\Models\ShippingZone;
@@ -256,5 +257,27 @@ class ShippingController extends Controller
         $rule->delete();
 
         return back()->with('success', 'Shipping rule deleted successfully.');
+    }
+
+    public function settings()
+    {
+        $settings = [
+            'default_shipping_cost' => setting('default_shipping_cost', 0),
+        ];
+
+        return view('admin.shipping.settings', compact('settings'));
+    }
+
+    public function updateSettings(Request $request)
+    {
+        $request->validate([
+            'default_shipping_cost' => 'nullable|numeric|min:0',
+        ]);
+
+        Setting::put('default_shipping_cost', $request->input('default_shipping_cost', 0), 'shipping');
+        setting_forget();
+
+        return redirect()->route('admin.shipping.settings')
+            ->with('success', 'Shipping settings saved successfully.');
     }
 }

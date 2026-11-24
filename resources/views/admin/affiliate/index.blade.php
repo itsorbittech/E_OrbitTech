@@ -113,11 +113,21 @@
                 <label class="block text-xs font-medium text-[var(--color-steel)] uppercase mb-1">Minimum Payout</label>
                 <input type="number" name="affiliate_min_payout" value="{{ $settings['affiliate_min_payout'] }}" step="0.01" min="0" required class="w-full rounded-lg border-[var(--color-line)] bg-[var(--color-paper-dim)] text-sm">
             </div>
+            <div class="flex items-center gap-3">
+                <div>
+                    <label class="block text-xs font-medium text-[var(--color-steel)] uppercase mb-1">Enable Affiliate Program</label>
+                    <p class="text-xs text-[var(--color-ink-soft)]">Allow affiliation across the store. When enabled, affiliate/referral tracking can be used.</p>
+                </div>
+                <div class="ml-auto">
+                    <input type="checkbox" name="affiliate_enabled" {{ ($settings['affiliate_enabled'] ?? '1') ? 'checked' : '' }} class="w-5 h-5 rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-2 focus:ring-[var(--color-red)]">
+                </div>
+            </div>
             <button type="submit" class="bg-[var(--color-red)] text-white px-4 py-2 rounded-lg font-medium hover:bg-[var(--color-red-dark)] transition">Save Settings</button>
         </form>
         @error('affiliate_commission_rate')<p class="text-xs text-[var(--color-red)] mt-2">{{ $message }}</p>@enderror
         @error('affiliate_cookie_days')<p class="text-xs text-[var(--color-red)] mt-2">{{ $message }}</p>@enderror
         @error('affiliate_min_payout')<p class="text-xs text-[var(--color-red)] mt-2">{{ $message }}</p>@enderror
+        @error('affiliate_enabled')<p class="text-xs text-[var(--color-red)] mt-2">{{ $message }}</p>@enderror
     </div>
 
     <div class="bg-[var(--color-paper)] rounded-lg border p-6">

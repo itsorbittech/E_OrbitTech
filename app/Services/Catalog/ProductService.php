@@ -18,6 +18,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class ProductService
@@ -706,8 +707,8 @@ class ProductService
                 throw new \InvalidArgumentException('Image size must not exceed 5MB.');
             }
             $mime = $file->getMimeType();
-            if (! in_array($mime, ['image/jpeg', 'image/png', 'image/gif', 'image/webp'])) {
-                throw new \InvalidArgumentException('Image must be JPEG, PNG, GIF, or WebP.');
+            if (! in_array($mime, ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/heic', 'image/heif'])) {
+                throw new \InvalidArgumentException('Image must be JPEG, PNG, GIF, WebP, or HEIC/HEIF.');
             }
         }
 
@@ -745,6 +746,152 @@ class ProductService
         foreach ($imageIds as $index => $id) {
             ProductImage::where('_id', $id)->update(['sort_order' => $index]);
         }
+    }
+
+    public function cropImage(ProductImage $image, array $cropData): ProductImage
+    {
+        return $this->transformProductImage($image, function (\GdImage $source) use ($cropData): \GdImage {
+            $sourceWidth = imagesx($source);
+            $sourceHeight = imagesy($source);
+            $x = $this->cropCoordinate($cropData, 'x', 0);
+            $y = $this->cropCoordinate($cropData, 'y', 0);
+            $width = $this->cropCoordinate($cropData, 'width', $sourceWidth);
+            $height = $this->cropCoordinate($cropData, 'height', $sourceHeight);
+
+            if (
+                $x < 0
+                || $y < 0
+                || $width < 1
+                || $height < 1
+                || $x + $width > $sourceWidth
+                || $y + $height > $sourceHeight
+            ) {
+                throw new \InvalidArgumentException('Crop dimensions are outside the image.');
+            }
+
+            $cropped = imagecrop($source, [
+                'x' => $x,
+                'y' => $y,
+                'width' => $width,
+                'height' => $height,
+            ]);
+
+            if (! $cropped instanceof \GdImage) {
+                throw new \RuntimeException('Unable to crop image.');
+            }
+
+            return $cropped;
+        });
+    }
+
+    public function rotateImage(ProductImage $image): ProductImage
+    {
+        return $this->transformProductImage($image, function (\GdImage $source): \GdImage {
+            $transparent = imagecolorallocatealpha($source, 0, 0, 0, 127);
+            $rotated = imagerotate($source, -90, $transparent);
+
+            if (! $rotated instanceof \GdImage) {
+                throw new \RuntimeException('Unable to rotate image.');
+            }
+
+            imagesavealpha($rotated, true);
+
+            return $rotated;
+        });
+    }
+
+    private function cropCoordinate(array $cropData, string $key, int $default): int
+    {
+        $value = $cropData[$key] ?? $default;
+
+        if (
+            ! is_numeric($value)
+            || ! is_finite((float) $value)
+            || (float) $value < 0
+            || (float) $value > ImageCompression::MAX_SOURCE_DIMENSION
+        ) {
+            throw new \InvalidArgumentException('Crop dimensions must be finite numbers.');
+        }
+
+        return (int) round((float) $value);
+    }
+
+    private function transformProductImage(ProductImage $image, callable $transform): ProductImage
+    {
+        $fullPath = Storage::disk('public')->path($image->path);
+
+        if (! is_file($fullPath)) {
+            throw new \RuntimeException('Image file not found.');
+        }
+
+        $info = @getimagesize($fullPath);
+
+        if ($info === false || ! isset($info['mime'])) {
+            throw new \RuntimeException('Unable to read image.');
+        }
+
+        [$width, $height] = $info;
+        if (
+            $width < 1
+            || $height < 1
+            || $width > ImageCompression::MAX_SOURCE_DIMENSION
+            || $height > ImageCompression::MAX_SOURCE_DIMENSION
+            || $width * $height > ImageCompression::MAX_SOURCE_PIXELS
+        ) {
+            throw new \RuntimeException('Image dimensions are too large.');
+        }
+
+        if (! in_array($info['mime'], ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)) {
+            throw new \RuntimeException('Unsupported image format.');
+        }
+
+        $contents = @file_get_contents($fullPath);
+        $source = $contents === false ? false : @imagecreatefromstring($contents);
+
+        if (! $source instanceof \GdImage) {
+            throw new \RuntimeException('Unable to decode image.');
+        }
+
+        $transformed = null;
+        $temporaryPath = null;
+
+        try {
+            $transformed = $transform($source);
+            $temporaryPath = tempnam(dirname($fullPath), '.image-');
+
+            if ($temporaryPath === false) {
+                throw new \RuntimeException('Unable to create temporary image file.');
+            }
+
+            $saved = match ($info['mime']) {
+                'image/jpeg' => imagejpeg($transformed, $temporaryPath, 90),
+                'image/png' => imagepng($transformed, $temporaryPath, 6),
+                'image/gif' => imagegif($transformed, $temporaryPath),
+                'image/webp' => function_exists('imagewebp') && imagewebp($transformed, $temporaryPath, 80),
+                default => false,
+            };
+            $permissions = fileperms($fullPath);
+
+            if (! $saved || $permissions === false || ! chmod($temporaryPath, $permissions & 0777)) {
+                throw new \RuntimeException('Unable to save transformed image.');
+            }
+
+            if (! rename($temporaryPath, $fullPath)) {
+                throw new \RuntimeException('Unable to replace image file.');
+            }
+        } finally {
+            if ($transformed instanceof \GdImage && $transformed !== $source) {
+                imagedestroy($transformed);
+            }
+
+            imagedestroy($source);
+
+            if ($temporaryPath !== null && is_file($temporaryPath)) {
+                unlink($temporaryPath);
+            }
+        }
+
+        return $image->fresh();
     }
 
     public function getTotalCustomers(): int

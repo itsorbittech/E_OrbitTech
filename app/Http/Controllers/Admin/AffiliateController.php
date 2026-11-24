@@ -90,6 +90,7 @@ class AffiliateController extends Controller
             'affiliate_commission_rate' => 'required|numeric|min:0|max:100',
             'affiliate_cookie_days' => 'required|integer|min:1|max:365',
             'affiliate_min_payout' => 'required|numeric|min:0',
+            'affiliate_enabled' => 'nullable|boolean',
         ]);
 
         $this->affiliateService->updateSettings($validated);

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Invoice;
 use App\Models\Order;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -79,5 +80,27 @@ class InvoiceController extends Controller
         return response($html)
             ->header('Content-Type', 'text/html')
             ->header('Content-Disposition', "inline; filename=\"invoice-{$invoice->invoice_number}.html\"");
+    }
+
+    public function settings()
+    {
+        $settings = [
+            'invoice_prefix' => setting('invoice_prefix', 'INV'),
+        ];
+
+        return view('admin.invoices.settings', compact('settings'));
+    }
+
+    public function updateSettings(Request $request)
+    {
+        $request->validate([
+            'invoice_prefix' => 'nullable|string|max:20',
+        ]);
+
+        Setting::put('invoice_prefix', $request->input('invoice_prefix', 'INV'), 'order');
+        setting_forget();
+
+        return redirect()->route('admin.invoices.settings')
+            ->with('success', 'Invoice settings saved successfully.');
     }
 }

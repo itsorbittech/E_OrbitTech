@@ -37,7 +37,7 @@ class SettingController extends Controller
 
     public function update(Request $request)
     {
-        $validated = $request->validate([
+            $validated = $request->validate([
             'store_name' => 'nullable|string|max:255',
             'store_tagline' => 'nullable|string|max:255',
             'store_description' => 'nullable|string',
@@ -51,16 +51,11 @@ class SettingController extends Controller
             'default_country' => 'nullable|string|max:100',
             'whatsapp' => 'nullable|string|max:20',
             'business_hours' => 'nullable|string|max:255',
-            'store_logo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'store_logo' => 'nullable|image|mimes:jpeg,png,jpg,webp,heic,heif|mimetypes:image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif|max:2048',
             'favicon' => 'nullable|image|mimes:ico,png,jpg,webp|max:500',
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string',
             'meta_keywords' => 'nullable|string|max:500',
-            'order_prefix' => 'nullable|string|max:20',
-            'invoice_prefix' => 'nullable|string|max:20',
-            'low_stock_threshold' => 'nullable|integer|min:0',
-            'default_shipping_cost' => 'nullable|numeric|min:0',
-            'default_tax_rate' => 'nullable|numeric|min:0',
             'currency' => 'nullable|string|max:10',
             'products_per_page' => 'nullable|integer|min:1|max:100',
             'facebook_url' => 'nullable|url',
@@ -77,12 +72,10 @@ class SettingController extends Controller
             'color_red' => 'nullable|string|max:7',
             'color_red_dark' => 'nullable|string|max:7',
             'color_sale' => 'nullable|string|max:7',
-            'affiliate_enabled' => 'nullable|boolean',
             'guest_checkout' => 'nullable|boolean',
             'registration' => 'nullable|boolean',
             'email_verification' => 'nullable|boolean',
             'reviews_enabled' => 'nullable|boolean',
-            'returns_enabled' => 'nullable|boolean',
             'blogs_enabled' => 'nullable|boolean',
         ]);
 
@@ -103,11 +96,6 @@ class SettingController extends Controller
             'meta_title' => 'seo',
             'meta_description' => 'seo',
             'meta_keywords' => 'seo',
-            'order_prefix' => 'order',
-            'invoice_prefix' => 'order',
-            'low_stock_threshold' => 'inventory',
-            'default_shipping_cost' => 'shipping',
-            'default_tax_rate' => 'tax',
             'currency' => 'display',
             'products_per_page' => 'display',
             'facebook_url' => 'social',
@@ -130,12 +118,10 @@ class SettingController extends Controller
             $textFields = collect($validated)->except([
                 'store_logo',
                 'favicon',
-                'affiliate_enabled',
                 'guest_checkout',
                 'registration',
                 'email_verification',
                 'reviews_enabled',
-                'returns_enabled',
                 'blogs_enabled',
             ]);
 
@@ -143,17 +129,15 @@ class SettingController extends Controller
                 Setting::put($key, $value, $groupMap[$key] ?? 'general');
             }
 
-            foreach (['guest_checkout', 'registration', 'email_verification', 'reviews_enabled', 'returns_enabled'] as $toggle) {
+            foreach (['guest_checkout', 'registration', 'email_verification', 'reviews_enabled'] as $toggle) {
                 Setting::put(
                     $toggle,
                     $request->boolean($toggle) ? '1' : '0',
-                    $toggle === 'reviews_enabled' || $toggle === 'returns_enabled' ? 'review' : 'checkout',
+                    $toggle === 'reviews_enabled' ? 'review' : 'checkout',
                 );
             }
 
             Setting::put('blogs_enabled', $request->boolean('blogs_enabled') ? '1' : '0', 'blog');
-
-            Setting::put('affiliate_enabled', $request->boolean('affiliate_enabled') ? '1' : '0', 'affiliate');
 
             if ($request->hasFile('store_logo')) {
                 $path = $this->compression->compress($request->file('store_logo'), 400, 85)->store('settings', 'public');

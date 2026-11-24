@@ -36,12 +36,12 @@
     </div>
 
     <div id="upload-zone" class="border-2 border-dashed border-[var(--color-line)] rounded-lg p-8 text-center cursor-pointer hover:border-[var(--color-red)] transition relative">
-        <input type="file" name="images[]" multiple accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" id="file-input">
+        <input type="file" name="images[]" multiple accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" id="file-input">
         <div id="upload-placeholder">
             <div class="w-12 h-12 mx-auto rounded-full bg-[var(--color-paper-dim)] flex items-center justify-center mb-3">
                 <i class="fa-solid fa-cloud-arrow-up text-lg text-[var(--color-steel)]"></i>
             </div>
-            <p class="text-sm text-[var(--color-ink)] font-medium">Drag &amp; drop images here, or click to browse</p>
+            <p class="text-sm text-[var(--color-ink)] font-medium">Drag & drop images here, or click to browse</p>
             <p class="text-xs text-[var(--color-steel)] mt-1">Recommended size 800 &times; 800 px</p>
         </div>
         <div id="upload-preview" class="hidden">
@@ -64,13 +64,6 @@
 
         <div class="flex items-center gap-3">
             <button type="button" data-action="selectAllImages" class="text-xs text-[var(--color-steel)] hover:text-[var(--color-ink)] transition">Select all</button>
-            {{-- The checkboxes below live outside this form (each row has its
-                 own Set Primary / Delete forms, which cannot nest), so they
-                 carry `form="bulk-delete-form"` to associate themselves with
-                 it. The endpoint validates `image_ids` as an array, which is
-                 why the name ends in `[]`. The previous single `image_ids`
-                 hidden field could only carry a JSON string, so the request
-                 failed validation and deleted nothing. --}}
             <form method="POST" action="{{ route('admin.products.images.bulk-delete', $product->getKey()) }}" id="bulk-delete-form" data-confirm="Delete the selected images? This cannot be undone." class="hidden">
                 @csrf
                 @method('DELETE')
@@ -94,6 +87,22 @@
                 <div class="p-3 bg-[var(--color-paper)]">
                     <p class="text-xs text-[var(--color-steel)] truncate">{{ $img->alt_text ?: 'No alt text' }}</p>
                     <div class="flex gap-2 mt-2">
+                        <form method="POST" action="{{ route('admin.products.images.toggle-public', [$product->getKey(), $img->getKey()]) }}" class="flex-1">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="w-full text-xs px-2 py-1.5 rounded transition {{ $img->is_public ? 'bg-green-100 text-green-700 hover:bg-green-200' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink)] hover:bg-[var(--color-line)]' }}">
+                                {{ $img->is_public ? '<i class="fa-solid fa-eye mr-1"></i> Public' : '<i class="fa-solid fa-eye-slash mr-1"></i> Private' }}
+                            </button>
+                        </form>
+                        <button type="button" data-action="cropImage" data-image-id="{{ $img->getKey() }}" data-image-url="{{ asset('storage/' . $img->path) }}" class="flex-1 text-xs bg-[var(--color-paper-dim)] text-[var(--color-ink)] px-2 py-1.5 rounded hover:bg-[var(--color-line)] transition">
+                            <i class="fa-solid fa-crop mr-1"></i> Crop
+                        </button>
+                        <form method="POST" action="{{ route('admin.products.images.rotate', [$product->getKey(), $img->getKey()]) }}" class="flex-1">
+                            @csrf
+                            <button type="submit" class="w-full text-xs bg-[var(--color-paper-dim)] text-[var(--color-ink)] px-2 py-1.5 rounded hover:bg-[var(--color-line)] transition">
+                                <i class="fa-solid fa-rotate-right mr-1"></i> Rotate
+                            </button>
+                        </form>
                         @if(!$img->is_primary)
                             <form method="POST" action="{{ route('admin.products.images.primary', [$product->getKey(), $img->getKey()]) }}" class="flex-1">
                                 @csrf
@@ -127,9 +136,12 @@
         </div>
     @endif
 </div>
-@endsection
 
+@push('styles')
+<link href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css" rel="stylesheet">
+@endpush
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
 <script nonce="{{ $cspNonce }}">
 document.addEventListener('DOMContentLoaded', function() {
     const fileInput = document.getElementById('file-input');
@@ -284,20 +296,192 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
     }
-});
 
-/**
- * Check/uncheck every image row at once. Without it, bulk delete means
- * clicking each checkbox by hand before the button appears.
- */
-function selectAllImages() {
-    const boxes = Array.from(document.querySelectorAll('.image-checkbox'));
-    const shouldCheck = boxes.some(box => !box.checked);
+    // Cropper modal functionality
+    const cropModal = document.createElement('div');
+    cropModal.className = 'fixed inset-0 z-50 hidden';
+    cropModal.innerHTML = `
+        <div class="fixed inset-0 bg-black/80" data-crop-close></div>
+        <div class="fixed inset-0 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+            <div class="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] flex flex-col">
+                <div class="p-4 border-b flex items-center justify-between">
+                    <h3 class="text-lg font-semibold">Crop Image</h3>
+                    <button type="button" data-crop-close class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+                </div>
+                <div class="p-4 flex-1 overflow-auto flex flex-col">
+                    <div class="relative" style="max-height: 60vh;">
+                        <img id="cropper-image" src="" alt="Crop preview" style="max-width: 100%;">
+                    </div>
+                    <div class="mt-4 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="crop-zoom-in" class="px-3 py-1 bg-gray-100 rounded hover:bg-gray-200 text-sm">Zoom In</button>
+                            <button type="button" id="crop-zoom-out" class="px-3 py-1 bg-gray-100 rounded hover:bg-gray-200 text-sm">Zoom Out</button>
+                            <button type="button" id="crop-rotate" class="px-3 py-1 bg-gray-100 rounded hover:bg-gray-200 text-sm">Rotate 90°</button>
+                            <button type="button" id="crop-flip-h" class="px-3 py-1 bg-gray-100 rounded hover:bg-gray-200 text-sm">Flip H</button>
+                            <button type="button" id="crop-flip-v" class="px-3 py-1 bg-gray-100 rounded hover:bg-gray-200 text-sm">Flip V</button>
+                            <button type="button" id="crop-reset" class="px-3 py-1 bg-gray-100 rounded hover:bg-gray-200 text-sm">Reset</button>
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="button" data-crop-close class="px-4 py-2 bg-gray-100 text-gray-700 rounded hover:bg-gray-200">Cancel</button>
+                            <button type="button" id="crop-save" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">Save Crop</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(cropModal);
 
-    boxes.forEach(box => {
-        box.checked = shouldCheck;
-        box.dispatchEvent(new Event('change', { bubbles: true }));
+    let cropper = null;
+    let currentImageId = null;
+    let currentImageElement = null;
+
+    function openCropper(imageId, imageUrl) {
+        currentImageId = imageId;
+        currentImageElement = document.querySelector('[data-id="' + imageId + '"] img');
+        const cropperImage = document.getElementById('cropper-image');
+        cropperImage.src = imageUrl;
+        cropModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+
+        if (cropper) {
+            cropper.destroy();
+        }
+        cropper = new Cropper(cropperImage, {
+            aspectRatio: NaN,
+            viewMode: 1,
+            dragMode: 'crop',
+            responsive: true,
+            restore: true,
+            guides: true,
+            center: true,
+            highlight: true,
+            cropBoxMovable: true,
+            cropBoxResizable: true,
+            toggleDragModeOnDblclick: true,
+        });
+    }
+
+    function closeCropper() {
+        cropModal.classList.add('hidden');
+        document.body.style.overflow = '';
+        if (cropper) {
+            cropper.destroy();
+            cropper = null;
+        }
+        currentImageId = null;
+        currentImageElement = null;
+    }
+
+    cropModal.querySelectorAll('[data-crop-close]').forEach(btn => {
+        btn.addEventListener('click', closeCropper);
     });
-}
+
+    document.getElementById('crop-zoom-in').addEventListener('click', function() {
+        if (cropper) cropper.zoom(0.1);
+    });
+    document.getElementById('crop-zoom-out').addEventListener('click', function() {
+        if (cropper) cropper.zoom(-0.1);
+    });
+    document.getElementById('crop-rotate').addEventListener('click', function() {
+        if (cropper) cropper.rotate(90);
+    });
+    document.getElementById('crop-flip-h').addEventListener('click', function() {
+        if (cropper) cropper.scaleX(-cropper.getData().scaleX || -1);
+    });
+    document.getElementById('crop-flip-v').addEventListener('click', function() {
+        if (cropper) cropper.scaleY(-cropper.getData().scaleY || -1);
+    });
+    document.getElementById('crop-reset').addEventListener('click', function() {
+        if (cropper) cropper.reset();
+    });
+
+    document.getElementById('crop-save').addEventListener('click', function() {
+        if (!cropper || !currentImageId) return;
+
+        const canvas = cropper.getCroppedCanvas();
+        if (!canvas) return;
+
+        const cropData = cropper.getData(true);
+        const data = {
+            x: cropData.x,
+            y: cropData.y,
+            width: cropData.width,
+            height: cropData.height,
+            rotate: cropData.rotate,
+            scaleX: cropData.scaleX,
+            scaleY: cropData.scaleY,
+        };
+
+        this.disabled = true;
+        this.textContent = 'Saving...';
+
+        fetch('{{ route('admin.products.images.crop', [$product->getKey(), ':id']) }}'.replace(':id', currentImageId), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                'Accept': 'application/json',
+            },
+            body: JSON.stringify({ crop_data: data })
+        }).then(response => {
+            if (!response.ok) throw new Error('Crop failed');
+            return response.json();
+        }).then(result => {
+            closeCropper();
+            showToast('Image cropped successfully.');
+            if (currentImageElement && result.url) {
+                currentImageElement.src = result.url + '?t=' + Date.now();
+            }
+        }).catch(err => {
+            showToast('Failed to crop image: ' + err.message, 'error');
+        }).finally(() => {
+            this.disabled = false;
+            this.textContent = 'Save Crop';
+        });
+    });
+
+    // Open cropper on crop button click
+    document.querySelectorAll('[data-action="cropImage"]').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const imageId = this.dataset.imageId;
+            const imageUrl = this.dataset.imageUrl;
+            openCropper(imageId, imageUrl);
+        });
+    });
+
+    // Toggle public/private status
+    document.querySelectorAll('form[action*="toggle-public"]').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = this.querySelector('button[type="submit"]');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Updating...';
+
+            fetch(this.action, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'Accept': 'application/json',
+                },
+                body: JSON.stringify({})
+            }).then(response => {
+                if (!response.ok) throw new Error('Toggle failed');
+                return response.json();
+            }).then(result => {
+                showToast('Image visibility updated.');
+                location.reload();
+            }).catch(err => {
+                showToast('Failed to update visibility: ' + err.message, 'error');
+            }).finally(() => {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            });
+        });
+    });
+});
 </script>
 @endpush
+@endsection

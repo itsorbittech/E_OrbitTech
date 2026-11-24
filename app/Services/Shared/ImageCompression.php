@@ -30,6 +30,11 @@ class ImageCompression
         $realPath = $file->getRealPath();
         $mimeType = $file->getMimeType();
 
+        // HEIC/HEIF not supported by GD - throw clear error
+        if (in_array($mimeType, ['image/heic', 'image/heif'])) {
+            throw new InvalidArgumentException('HEIC/HEIF images are not supported. Please convert to JPEG, PNG, or WebP before uploading.');
+        }
+
         $isPng = str_contains($mimeType, 'png');
         $isGif = str_contains($mimeType, 'gif');
         $isWebp = str_contains($mimeType, 'webp');

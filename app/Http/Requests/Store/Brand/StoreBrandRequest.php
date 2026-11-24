@@ -31,6 +31,7 @@ class StoreBrandRequest extends FormRequest
             'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             'website' => 'nullable|url|max:255',
             'is_active' => 'boolean',
+            'show_on_home' => 'boolean',
             'sort_order' => 'nullable|integer|min:0',
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string|max:500',

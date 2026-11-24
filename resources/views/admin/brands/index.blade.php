@@ -90,6 +90,7 @@
                     <th class="text-left px-6 py-3 text-xs font-medium text-[var(--color-steel)] uppercase tracking-wider">Website</th>
                     <th class="text-left px-6 py-3 text-xs font-medium text-[var(--color-steel)] uppercase tracking-wider">Products</th>
                     <th class="text-left px-6 py-3 text-xs font-medium text-[var(--color-steel)] uppercase tracking-wider">Order</th>
+                    <th class="text-left px-6 py-3 text-xs font-medium text-[var(--color-steel)] uppercase tracking-wider">Home</th>
                     <th class="text-left px-6 py-3 text-xs font-medium text-[var(--color-steel)] uppercase tracking-wider">Status</th>
                     <th class="text-right px-6 py-3 text-xs font-medium text-[var(--color-steel)] uppercase tracking-wider">Actions</th>
                 </tr>
@@ -139,19 +140,16 @@
                         </td>
                         <td class="px-6 py-4 text-sm text-[var(--color-steel)]">{{ number_format($brand->sort_order ?? 0) }}</td>
                         <td class="px-6 py-4">
-                            {{-- The toggle writes through to the storefront cache,
-                                 so an inactive brand really does disappear from
-                                 the shop rather than only from this list. --}}
-                            <form method="POST" action="{{ route('admin.brands.toggleStatus', $brand->getKey()) }}" class="inline">
+                            <form method="POST" action="{{ route('admin.brands.toggleHome', $brand->getKey()) }}" class="inline">
                                 @csrf
                                 @method('PATCH')
-                                <button type="submit" class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full {{ $brand->is_active ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}" title="{{ $brand->is_active ? 'Click to deactivate' : 'Click to activate' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $brand->is_active ? 'bg-[#1B7A43]' : 'bg-[var(--color-steel)]' }}"></span>
-                                    {{ $brand->is_active ? 'Active' : 'Inactive' }}
+                                <button type="submit" class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full {{ $brand->show_on_home ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}" title="{{ $brand->show_on_home ? 'Click to hide from home page' : 'Click to show on home page' }}">
+                                    <span class="w-1.5 h-1.5 rounded-full {{ $brand->show_on_home ? 'bg-[#1B7A43]' : 'bg-[var(--color-steel)]' }}"></span>
+                                    {{ $brand->show_on_home ? 'On Home' : 'Hidden' }}
                                 </button>
                             </form>
                         </td>
-                        <td class="px-6 py-4 text-right">
+                        <td class="px-6 py-4">
                             <div class="flex items-center justify-end gap-3">
                                 <a href="{{ route('admin.brands.edit', $brand->getKey()) }}" class="text-[var(--color-red)] hover:text-[var(--color-red-dark)] text-sm">Edit</a>
                                 <form method="POST" action="{{ route('admin.brands.destroy', $brand->getKey()) }}" data-confirm="Delete &quot;{{ $brand->name }}&quot;?{{ $productCount > 0 ? ' It still has ' . $productCount . ' product(s), so this will be refused.' : '' }}" class="inline">

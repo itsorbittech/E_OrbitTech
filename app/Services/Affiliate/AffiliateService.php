@@ -277,7 +277,7 @@ class AffiliateService
     }
 
     /**
-     * @return array{affiliate_commission_rate: float, affiliate_cookie_days: int, affiliate_min_payout: float}
+     * @return array{affiliate_commission_rate: float, affiliate_cookie_days: int, affiliate_min_payout: float, affiliate_enabled: string}
      */
     public function getSettings(): array
     {
@@ -285,6 +285,7 @@ class AffiliateService
             'affiliate_commission_rate' => affiliate_commission_rate(),
             'affiliate_cookie_days' => affiliate_cookie_days(),
             'affiliate_min_payout' => affiliate_min_payout(),
+            'affiliate_enabled' => setting('affiliate_enabled', '1'),
         ];
     }
 

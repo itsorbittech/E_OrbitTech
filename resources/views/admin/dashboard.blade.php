@@ -241,8 +241,6 @@
         </div>
     </div>
 </div>
-@endsection
-
 @push('scripts')
 <script nonce="{{ $cspNonce }}">
 document.addEventListener('DOMContentLoaded', function() {
@@ -325,3 +323,4 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 @endpush
+@endsection

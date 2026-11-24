@@ -26,7 +26,9 @@
                 <a href="#contact" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-location-dot mr-2 text-[var(--color-steel)]"></i> Contact &amp; Location</a>
                 <a href="#seo" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-magnifying-glass mr-2 text-[var(--color-steel)]"></i> SEO</a>
                 <a href="#orders" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-shopping-cart mr-2 text-[var(--color-steel)]"></i> Order &amp; Inventory</a>
-                <a href="#shipping" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-truck mr-2 text-[var(--color-steel)]"></i> Shipping &amp; Tax</a>
+                <a href="#shipping" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-truck mr-2 text-[var(--color-steel)]"></i> Shipping</a>
+                <a href="#tax" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-percent mr-2 text-[var(--color-steel)]"></i> Tax</a>
+                <a href="#returns" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-rotate-left mr-2 text-[var(--color-steel)]"></i> Returns</a>
                 <a href="#social" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-share-nodes mr-2 text-[var(--color-steel)]"></i> Social Media</a>
                 <a href="#display" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-display mr-2 text-[var(--color-steel)]"></i> Display</a>
                 <a href="#theme" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-palette mr-2 text-[var(--color-steel)]"></i> Theme Colors</a>
@@ -65,20 +67,28 @@
                     <div>
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Store Logo</label>
                         @if($settings['store_logo'] ?? '')
-                            <img src="{{ asset('storage/' . $settings['store_logo']) }}" class="w-20 h-20 object-cover rounded mb-2 border">
+                            <img src="{{ asset('storage/' . $settings['store_logo']) }}" class="w-20 h-20 object-cover rounded-full mb-2 border" id="logo-preview">
+                        @else
+                            <div id="logo-preview" class="w-20 h-20 rounded-full border bg-[var(--color-paper-dim)] flex items-center justify-center mb-2">
+                                <i class="fa-solid fa-image text-[var(--color-steel)] text-2xl"></i>
+                            </div>
                         @endif
-                        <input type="file" name="store_logo" accept="image/*" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+                        <input type="file" name="store_logo" accept="image/*" id="logo-input" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500" data-crop="logo" data-aspect="1">
                         @error('store_logo') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
-                        <p class="mt-1 text-xs text-[var(--color-steel)]">Max 2MB. PNG, JPG, or WebP.</p>
+                        <p class="mt-1 text-xs text-[var(--color-steel)]">Max 2MB. PNG, JPG, or WebP. Square aspect ratio recommended.</p>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Favicon</label>
                         @if($settings['favicon'] ?? '')
-                            <img src="{{ asset('storage/' . $settings['favicon']) }}" class="w-12 h-12 object-cover rounded mb-2 border">
+                            <img src="{{ asset('storage/' . $settings['favicon']) }}" class="w-12 h-12 object-cover rounded-full mb-2 border" id="favicon-preview">
+                        @else
+                            <div id="favicon-preview" class="w-12 h-12 rounded-full border bg-[var(--color-paper-dim)] flex items-center justify-center mb-2">
+                                <i class="fa-solid fa-image text-[var(--color-steel)] text-xl"></i>
+                            </div>
                         @endif
-                        <input type="file" name="favicon" accept="image/*" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+                        <input type="file" name="favicon" accept="image/*" id="favicon-input" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500" data-crop="favicon" data-aspect="1">
                         @error('favicon') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
-                        <p class="mt-1 text-xs text-[var(--color-steel)]">Max 500KB. ICO, PNG, JPG, or WebP.</p>
+                        <p class="mt-1 text-xs text-[var(--color-steel)]">Max 500KB. ICO, PNG, JPG, or WebP. Square aspect ratio recommended.</p>
                     </div>
                 </div>
             </div>
@@ -178,44 +188,51 @@
                 </div>
             </div>
 
-            {{-- Order & Inventory --}}
+{{-- Order & Inventory --}}
             <div class="bg-[var(--color-paper)] rounded-lg border p-6" id="orders">
-                <h2 class="font-semibold text-[var(--color-ink)] mb-1 flex items-center"><i class="fa-solid fa-shopping-cart mr-2 text-[var(--color-red)]"></i> Order &amp; Inventory</h2>
+                <h2 class="font-semibold text-[var(--color-ink)] mb-1 flex items-center"><i class="fa-solid fa-shopping-cart mr-2 text-[var(--color-red)]"></i> Order & Inventory</h2>
                 <p class="text-xs text-[var(--color-steel)] mb-4">Order numbering and stock alerts.</p>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div>
-                        <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Order Prefix</label>
-                        <input type="text" name="order_prefix" value="{{ old('order_prefix', $settings['order_prefix'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
-                        @error('order_prefix') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Invoice Prefix</label>
-                        <input type="text" name="invoice_prefix" value="{{ old('invoice_prefix', $settings['invoice_prefix'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
-                        @error('invoice_prefix') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Low Stock Threshold</label>
-                        <input type="number" name="low_stock_threshold" value="{{ old('low_stock_threshold', $settings['low_stock_threshold'] ?? '') }}" min="0" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
-                        @error('low_stock_threshold') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
-                    </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-[var(--color-ink-soft)]">Order Prefix, Invoice Prefix, Low Stock Threshold</span>
+                    <a href="{{ route('admin.orders.settings') }}" class="text-[var(--color-red)] hover:underline text-sm font-medium flex items-center gap-1">
+                        Configure <i class="fa-solid fa-arrow-right"></i>
+                    </a>
                 </div>
             </div>
 
-            {{-- Shipping & Tax --}}
+            {{-- Shipping --}}
             <div class="bg-[var(--color-paper)] rounded-lg border p-6" id="shipping">
-                <h2 class="font-semibold text-[var(--color-ink)] mb-1 flex items-center"><i class="fa-solid fa-truck mr-2 text-[var(--color-red)]"></i> Shipping &amp; Tax</h2>
+                <h2 class="font-semibold text-[var(--color-ink)] mb-1 flex items-center"><i class="fa-solid fa-truck mr-2 text-[var(--color-red)]"></i> Shipping</h2>
                 <p class="text-xs text-[var(--color-steel)] mb-4">Default rates used when no zone/rule matches.</p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Default Shipping Cost</label>
-                        <input type="number" name="default_shipping_cost" value="{{ old('default_shipping_cost', $settings['default_shipping_cost'] ?? '') }}" step="0.01" min="0" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
-                        @error('default_shipping_cost') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Default Tax Rate (%)</label>
-                        <input type="number" name="default_tax_rate" value="{{ old('default_tax_rate', $settings['default_tax_rate'] ?? '') }}" step="0.01" min="0" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
-                        @error('default_tax_rate') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
-                    </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-[var(--color-ink-soft)]">Default Shipping Cost</span>
+                    <a href="{{ route('admin.shipping.settings') }}" class="text-[var(--color-red)] hover:underline text-sm font-medium flex items-center gap-1">
+                        Configure <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            {{-- Tax --}}
+            <div class="bg-[var(--color-paper)] rounded-lg border p-6" id="tax">
+                <h2 class="font-semibold text-[var(--color-ink)] mb-1 flex items-center"><i class="fa-solid fa-percent mr-2 text-[var(--color-red)]"></i> Tax</h2>
+                <p class="text-xs text-[var(--color-steel)] mb-4">Default tax rate used when no tax rule matches.</p>
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-[var(--color-ink-soft)]">Default Tax Rate (%)</span>
+                    <a href="{{ route('admin.tax.settings') }}" class="text-[var(--color-red)] hover:underline text-sm font-medium flex items-center gap-1">
+                        Configure <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            {{-- Returns --}}
+            <div class="bg-[var(--color-paper)] rounded-lg border p-6" id="returns">
+                <h2 class="font-semibold text-[var(--color-ink)] mb-1 flex items-center"><i class="fa-solid fa-rotate-left mr-2 text-[var(--color-red)]"></i> Returns</h2>
+                <p class="text-xs text-[var(--color-steel)] mb-4">Configure return settings for your store.</p>
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-[var(--color-ink-soft)]">Allow Returns</span>
+                    <a href="{{ route('admin.returns.settings') }}" class="text-[var(--color-red)] hover:underline text-sm font-medium flex items-center gap-1">
+                        Configure <i class="fa-solid fa-arrow-right"></i>
+                    </a>
                 </div>
             </div>
 
@@ -275,6 +292,20 @@
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Products Per Page</label>
                         <input type="number" name="products_per_page" value="{{ old('products_per_page', $settings['products_per_page'] ?? '') }}" min="1" max="100" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
                         @error('products_per_page') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
+                    </div>
+                    <div class="flex items-center justify-between p-4 border rounded-lg">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-[var(--color-paper-dim)] rounded-lg flex items-center justify-center flex-shrink-0">
+                                <i class="fa-solid fa-shield-check text-[var(--color-red)]"></i>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-[var(--color-ink)]">Show Trust / Benefits Section</label>
+                                <p class="text-xs text-[var(--color-steel)]">Display the trust badges (Cash on Delivery, Secure Payment, Easy Returns, 24/7 Support) on the homepage.</p>
+                            </div>
+                        </div>
+                        <a href="{{ route('admin.trust-benefits.settings') }}" class="text-[var(--color-red)] hover:underline text-sm font-medium flex items-center gap-1">
+                            Configure <i class="fa-solid fa-arrow-right"></i>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -457,24 +488,10 @@
                     </label>
                     <label class="flex items-center justify-between p-4 border rounded-lg hover:bg-[var(--color-paper-dim)] cursor-pointer transition-all">
                         <div>
-                            <span class="text-sm font-medium text-[var(--color-ink-soft)]">Allow Returns</span>
-                            <p class="text-xs text-[var(--color-steel)]">Let customers submit and track product returns from their account.</p>
-                        </div>
-                        <input type="checkbox" name="returns_enabled" value="1" {{ filter_var($settings['returns_enabled'] ?? '', FILTER_VALIDATE_BOOLEAN) ? 'checked' : '' }} class="w-5 h-5 rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-2 focus:ring-[var(--color-red)] focus:ring-offset-0">
-                    </label>
-                    <label class="flex items-center justify-between p-4 border rounded-lg hover:bg-[var(--color-paper-dim)] cursor-pointer transition-all">
-                        <div>
                             <span class="text-sm font-medium text-[var(--color-ink-soft)]">Show Blog on Storefront</span>
                             <p class="text-xs text-[var(--color-steel)]">Display the blog section at <code class="text-[10px] bg-[var(--color-paper-dim)] px-1 rounded">/blog</code>. Individual posts still need to be Published and marked "Show on site".</p>
                         </div>
                         <input type="checkbox" name="blogs_enabled" value="1" {{ filter_var($settings['blogs_enabled'] ?? '', FILTER_VALIDATE_BOOLEAN) ? 'checked' : '' }} class="w-5 h-5 rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-2 focus:ring-[var(--color-red)] focus:ring-offset-0">
-                    </label>
-                    <label id="affiliate" class="scroll-mt-6 flex items-center justify-between p-4 border rounded-lg hover:bg-[var(--color-paper-dim)] cursor-pointer transition-all">
-                        <div>
-                            <span class="text-sm font-medium text-[var(--color-ink-soft)]">Enable Affiliate Program</span>
-                            <p class="text-xs text-[var(--color-steel)]">Allow affiliation across the store. When enabled, affiliate/referral tracking can be used.</p>
-                        </div>
-                        <input type="checkbox" name="affiliate_enabled" value="1" {{ filter_var($settings['affiliate_enabled'] ?? '', FILTER_VALIDATE_BOOLEAN) ? 'checked' : '' }} class="w-5 h-5 rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-2 focus:ring-[var(--color-red)] focus:ring-offset-0">
                     </label>
                 </div>
             </div>
@@ -487,4 +504,221 @@
         </div>
     </div>
 </form>
+@push('scripts')
+<link href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
+
+<script nonce="{{ $cspNonce }}">
+    // Image cropper for logo and favicon
+    document.addEventListener('DOMContentLoaded', function () {
+        const cropInputs = document.querySelectorAll('input[type="file"][data-crop]');
+        
+        cropInputs.forEach(input => {
+            input.addEventListener('change', function (e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                // Validate file type
+                const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/x-icon', ];
+                if (!validTypes.includes(file.type)) {
+                    alert('Please select a valid image file (JPEG, PNG, WebP, GIF, ICO, or HEIC/HEIF).');
+                    this.value = '';
+                    return;
+                }
+                
+                // Validate file size
+                const maxSize = this.dataset.crop === 'favicon' ? 500 * 1024 : 2 * 1024 * 1024;
+                if (file.size > maxSize) {
+                    alert(`File size must be less than ${maxSize / 1024}KB.`);
+                    this.value = '';
+                    return;
+                }
+                
+                // Create cropper modal
+                showCropperModal(file, this);
+            });
+        });
+        
+        function showCropperModal(file, inputElement) {
+            const aspectRatio = parseFloat(inputElement.dataset.aspect) || 1;
+            const fieldName = inputElement.dataset.crop;
+            
+            // Create modal
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-[var(--color-ink)]/80';
+            modal.innerHTML = `
+                <div class="bg-[var(--color-paper)] rounded-lg max-w-4xl w-full mx-4 max-h-[90vh] flex flex-col overflow-hidden">
+                    <div class="flex items-center justify-between p-4 border-b hairline">
+                        <h3 class="font-semibold text-[var(--color-ink)]">Crop ${fieldName.charAt(0).toUpperCase() + fieldName.slice(1)}</h3>
+                        <button type="button" class="crop-close p-2 hover:bg-[var(--color-paper-dim)] rounded-full" aria-label="Close">
+                            <i class="fa-solid fa-xmark text-xl"></i>
+                        </button>
+                    </div>
+                    <div class="p-4 overflow-auto flex-1">
+                        <div class="text-center">
+                            <img id="cropper-image" src="" alt="Crop preview">
+                        </div>
+                    </div>
+                    <div class="p-4 border-t hairline bg-[var(--color-paper-dim)]">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-[var(--color-steel)]">Zoom:</span>
+                                <input type="range" id="cropper-zoom" min="0.1" max="3" step="0.1" value="1" class="w-32" aria-label="Zoom">
+                                <span id="cropper-zoom-value" class="text-xs text-[var(--color-ink)] w-10 text-right">100%</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" class="crop-rotate-left p-2 hover:bg-[var(--color-paper)] rounded border hairline" aria-label="Rotate left" title="Rotate left"><i class="fa-solid fa-rotate-left"></i></button>
+                                <button type="button" class="crop-rotate-right p-2 hover:bg-[var(--color-paper)] rounded border hairline" aria-label="Rotate right" title="Rotate right"><i class="fa-solid fa-rotate-right"></i></button>
+                                <button type="button" class="crop-flip-h p-2 hover:bg-[var(--color-paper)] rounded border hairline" aria-label="Flip horizontal" title="Flip horizontal"><i class="fa-solid fa-arrows-left-right"></i></button>
+                                <button type="button" class="crop-flip-v p-2 hover:bg-[var(--color-paper)] rounded border hairline" aria-label="Flip vertical" title="Flip vertical"><i class="fa-solid fa-arrows-up-down"></i></button>
+                                <button type="button" class="crop-reset p-2 hover:bg-[var(--color-paper)] rounded border hairline" aria-label="Reset" title="Reset"><i class="fa-solid fa-arrow-rotate-left"></i></button>
+                            </div>
+                        </div>
+                        <div class="flex justify-end gap-3">
+                            <button type="button" class="crop-cancel px-4 py-2 border rounded-lg text-sm font-medium text-[var(--color-ink-soft)] hover:bg-[var(--color-paper-dim)]">Cancel</button>
+                            <button type="button" class="crop-apply bg-[var(--color-red)] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[var(--color-red-dark)]">Apply Crop</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            const img = modal.querySelector('#cropper-image');
+            const url = URL.createObjectURL(file);
+            img.src = url;
+            
+            // Initialize cropper after image loads
+            img.onload = function () {
+                const cropper = new Cropper(img, {
+                    aspectRatio: aspectRatio,
+                    viewMode: 1,
+                    autoCropArea: 1,
+                    responsive: true,
+                    restore: false,
+                    guides: true,
+                    center: true,
+                    highlight: false,
+                    cropBoxMovable: true,
+                    cropBoxResizable: true,
+                    toggleDragModeOnDblclick: false,
+                    zoomable: true,
+                    rotatable: true,
+                    scalable: true,
+                });
+                
+                modal._cropper = cropper;
+                modal._file = file;
+                modal._inputElement = inputElement;
+                modal._objectUrl = url;
+                
+                // Zoom control
+                const zoomInput = modal.querySelector('#cropper-zoom');
+                const zoomValue = modal.querySelector('#cropper-zoom-value');
+                if (zoomInput && zoomValue) {
+                    zoomInput.addEventListener('input', function () {
+                        const zoom = parseFloat(this.value);
+                        cropper.zoomTo(zoom);
+                        zoomValue.textContent = Math.round(zoom * 100) + '%';
+                    });
+                }
+                
+                // Rotate left
+                modal.querySelector('.crop-rotate-left')?.addEventListener('click', function () {
+                    cropper.rotate(-45);
+                });
+                
+                // Rotate right
+                modal.querySelector('.crop-rotate-right')?.addEventListener('click', function () {
+                    cropper.rotate(45);
+                });
+                
+                // Flip horizontal
+                modal.querySelector('.crop-flip-h')?.addEventListener('click', function () {
+                    const scaleX = cropper.getImageData().scaleX || 1;
+                    cropper.scaleX(-scaleX);
+                });
+                
+                // Flip vertical
+                modal.querySelector('.crop-flip-v')?.addEventListener('click', function () {
+                    const scaleY = cropper.getImageData().scaleY || 1;
+                    cropper.scaleY(-scaleY);
+                });
+                
+                // Reset
+                modal.querySelector('.crop-reset')?.addEventListener('click', function () {
+                    cropper.reset();
+                    if (zoomInput) {
+                        zoomInput.value = 1;
+                        zoomValue.textContent = '100%';
+                    }
+                });
+            };
+            
+            // Close modal handlers
+            const closeModal = () => {
+                if (modal._cropper) {
+                    modal._cropper.destroy();
+                }
+                URL.revokeObjectURL(modal._objectUrl);
+                modal.remove();
+            };
+            
+            modal.querySelector('.crop-close').addEventListener('click', closeModal);
+            modal.querySelector('.crop-cancel').addEventListener('click', closeModal);
+            
+            // Apply crop
+            modal.querySelector('.crop-apply').addEventListener('click', function () {
+                if (!modal._cropper) return;
+                
+                const canvas = modal._cropper.getCroppedCanvas({
+                    width: fieldName === 'favicon' ? 64 : 400,
+                    height: fieldName === 'favicon' ? 64 : 400,
+                    imageSmoothingEnabled: true,
+                    imageSmoothingQuality: 'high',
+                });
+                
+                // Convert to blob and create new file
+                canvas.toBlob(function (blob) {
+                    const croppedFile = new File([blob], file.name, {
+                        type: fieldName === 'favicon' ? 'image/png' : file.type,
+                        lastModified: Date.now(),
+                    });
+                    
+                    // Create a new DataTransfer to set the file to input
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(croppedFile);
+                    inputElement.files = dataTransfer.files;
+                    
+                    // Update preview
+                    const previewId = fieldName === 'favicon' ? 'favicon-preview' : 'logo-preview';
+                    const preview = document.getElementById(previewId);
+                    if (preview) {
+                        if (preview.tagName === 'IMG') {
+                            preview.src = URL.createObjectURL(croppedFile);
+                        } else {
+                            // Replace placeholder with image
+                            const newImg = document.createElement('img');
+                            newImg.src = URL.createObjectURL(croppedFile);
+                            newImg.className = preview.className;
+                            newImg.alt = preview.alt || '';
+                            newImg.id = preview.id;
+                            preview.replaceWith(newImg);
+                        }
+                    }
+                    
+                    closeModal();
+                }, fieldName === 'favicon' ? 'image/png' : file.type, 0.95);
+            });
+            
+            // Close on backdrop click
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+        }
+    });
+</script>
+@endpush
 @endsection
