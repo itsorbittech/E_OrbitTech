@@ -22,6 +22,8 @@ class Banner extends PrefixedModel
         'subtitle',
         'description',
         'image',
+        'images',
+        'timedelay',
         'color',
         'url',
         'url_2',
@@ -41,7 +43,20 @@ class Banner extends PrefixedModel
             'ends_at' => 'datetime',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
+            'timedelay' => 'integer',
+            'images' => 'array',
         ];
+    }
+
+    public function getImagesAttribute($value): array
+    {
+        if ($value === null || $value === '') {
+            return [];
+        }
+
+        $decoded = is_array($value) ? $value : json_decode($value, true);
+
+        return is_array($decoded) ? array_values($decoded) : [];
     }
 
     public function getColorAttribute($value): ?string

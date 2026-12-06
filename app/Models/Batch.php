@@ -2,8 +2,6 @@
 
 namespace App\Models;
 
-use App\Traits\PrefixedId;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -25,7 +23,9 @@ class Batch extends PrefixedModel
         'unit_cost',
         'supplier_id',
         'grn_id',
+        'location_id',
         'status',
+        'quantity',
         'metadata',
     ];
 
@@ -35,9 +35,19 @@ class Batch extends PrefixedModel
             'received_date' => 'date',
             'expiry_date' => 'date',
             'unit_cost' => 'decimal:4',
+            'quantity' => 'integer',
             'serial_numbers' => 'json',
             'metadata' => 'json',
         ];
+    }
+
+    public function getDaysUntilExpiryAttribute(): ?int
+    {
+        if (! $this->expiry_date) {
+            return null;
+        }
+
+        return (int) $this->expiry_date->diffInDays(now());
     }
 
     public function company(): BelongsTo
@@ -58,6 +68,11 @@ class Batch extends PrefixedModel
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(Supplier::class, 'supplier_id', '_id');
+    }
+
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(Location::class, 'location_id', '_id');
     }
 
     public function stockMovements(): HasMany

@@ -72,11 +72,11 @@
                 <div class="text-xs text-[var(--color-steel)]">Out of Stock</div>
             </div>
             <div class="p-3 bg-[var(--color-amber)]/10 rounded-lg">
-                <div class="text-2xl font-bold text-[var(--color-amber-dark)]">{{ $stats['lowStockCount'] }}</div>
+                <div class="text-2xl font-bold text-[var(--color-amber)]">{{ $stats['lowStockCount'] }}</div>
                 <div class="text-xs text-[var(--color-steel)]">Low Stock</div>
             </div>
-            <div class="p-3 bg-[#1B7A43]/10 rounded-lg">
-                <div class="text-2xl font-bold text-[#1B7A43]">{{ $stats['inStockCount'] }}</div>
+            <div class="p-3 bg-[var(--color-sale)]/10 rounded-lg">
+                <div class="text-2xl font-bold text-[var(--color-sale)]">{{ $stats['inStockCount'] }}</div>
                 <div class="text-xs text-[var(--color-steel)]">In Stock</div>
             </div>
         </div>
@@ -104,7 +104,7 @@
                         $available = $item->quantity - $item->reserved_quantity;
                         $isOut = $item->quantity <= 0;
                         $isLow = !$isOut && $item->quantity <= ($lowStockThreshold ?? $item->reorder_level ?? 5);
-                        $statusClass = $isOut ? 'bg-[var(--color-red)]/10 text-[var(--color-red)]' : ($isLow ? 'bg-[var(--color-amber)]/10 text-[var(--color-amber-dark)]' : 'bg-[#1B7A43]/10 text-[#1B7A43]');
+                        $statusClass = $isOut ? 'bg-[var(--color-red)]/10 text-[var(--color-red)]' : ($isLow ? 'bg-[var(--color-amber)]/10 text-[var(--color-amber)]' : 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]');
                         $statusText = $isOut ? 'Out of Stock' : ($isLow ? 'Low Stock' : 'In Stock');
                         $statusIcon = $isOut ? 'fa-circle-xmark' : ($isLow ? 'fa-triangle-exclamation' : 'fa-circle-check');
                         $displayImage = $item->variant->image ?? $item->product->primary_image ?? null;
@@ -130,7 +130,7 @@
                         </td>
                         <td class="px-6 py-4 text-sm font-medium text-[var(--color-ink)]">{{ $item->quantity }}</td>
                         <td class="px-6 py-4 text-sm text-[var(--color-steel)]">{{ $item->reserved_quantity }}</td>
-                        <td class="px-6 py-4 text-sm font-medium {{ $available <= 0 ? 'text-[var(--color-red)]' : 'text-[#1B7A43]' }}">{{ $available }}</td>
+                        <td class="px-6 py-4 text-sm font-medium {{ $available <= 0 ? 'text-[var(--color-red)]' : 'text-[var(--color-sale)]' }}">{{ $available }}</td>
                         <td class="px-6 py-4">
                             <span class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full {{ $statusClass }}">
                                 <i class="fa-solid {{ $statusIcon }}"></i>

@@ -2,10 +2,9 @@
 
 namespace App\Models;
 
-use App\Traits\PrefixedId;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PurchaseOrder extends PrefixedModel
@@ -18,26 +17,24 @@ class PurchaseOrder extends PrefixedModel
         'company_id',
         'po_number',
         'supplier_id',
-        'location_id',
-        'order_date',
-        'required_date',
-        'status',
+        'pr_id',
         'currency',
         'exchange_rate',
+        'order_date',
+        'expected_date',
+        'status',
         'subtotal',
         'tax_amount',
         'discount_amount',
         'total_amount',
-        'notes',
-        'approved_by',
-        'approved_at',
+        'terms_conditions',
     ];
 
     protected function casts(): array
     {
         return [
             'order_date' => 'date',
-            'required_date' => 'date',
+            'expected_date' => 'date',
             'exchange_rate' => 'decimal:6',
             'subtotal' => 'decimal:4',
             'tax_amount' => 'decimal:4',
@@ -77,9 +74,9 @@ class PurchaseOrder extends PrefixedModel
         return $this->hasMany(GoodsReceipt::class, 'po_id', '_id');
     }
 
-    public function bills(): HasMany
+    public function bills(): HasManyThrough
     {
-        return $this->hasMany(Bill::class, 'po_id', '_id');
+        return $this->hasManyThrough(Bill::class, GoodsReceipt::class, 'po_id', 'grn_id', '_id', '_id');
     }
 
     protected function getIdPrefix(): string

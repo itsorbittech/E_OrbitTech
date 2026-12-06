@@ -180,4 +180,28 @@
     .popup-slide-in {
         animation: popup-slide-in 250ms ease both;
     }
+
+    /* Sidebar utilities */
+    .sidebar-link {
+        color: var(--color-paper-dim);
+        transition: background-color 0.15s, color 0.15s;
+    }
+    .sidebar-link:hover {
+        background-color: var(--color-ink-soft);
+        color: var(--color-paper);
+    }
+    .sidebar-link.active {
+        background-color: var(--color-red);
+        color: #fff;
+    }
+    .sidebar-section {
+        color: var(--color-paper-dim);
+    }
+    .sidebar {
+        background-color: var(--color-ink);
+        color: var(--color-paper-dim);
+    }
+    .sidebar-border {
+        border-color: var(--color-ink-soft);
+    }
 }

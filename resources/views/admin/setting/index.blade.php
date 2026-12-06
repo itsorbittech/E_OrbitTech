@@ -45,22 +45,22 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Store Name</label>
-                        <input type="text" name="store_name" value="{{ old('store_name', $settings['store_name'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" name="store_name" value="{{ old('store_name', $settings['store_name'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
                         @error('store_name') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Store Tagline</label>
-                        <input type="text" name="store_tagline" value="{{ old('store_tagline', $settings['store_tagline'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" name="store_tagline" value="{{ old('store_tagline', $settings['store_tagline'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
                         @error('store_tagline') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     </div>
                     <div class="sm:col-span-2">
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Store Description</label>
-                        <textarea name="store_description" rows="3" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">{{ old('store_description', $settings['store_description'] ?? '') }}</textarea>
+                        <textarea name="store_description" rows="3" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">{{ old('store_description', $settings['store_description'] ?? '') }}</textarea>
                         @error('store_description') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     </div>
                     <div class="sm:col-span-2">
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Top Bar Message</label>
-                        <input type="text" name="store_top_bar_message" value="{{ old('store_top_bar_message', $settings['store_top_bar_message'] ?? '') }}" placeholder="Free shipping on orders over {{ currency_symbol() }} 99" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" name="store_top_bar_message" value="{{ old('store_top_bar_message', $settings['store_top_bar_message'] ?? '') }}" placeholder="Free shipping on orders over {{ currency_symbol() }} 99" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
                         @error('store_top_bar_message') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                         <p class="mt-1 text-xs text-[var(--color-steel)]">Displayed in the store top bar. Leave empty to hide.</p>
                     </div>
@@ -73,7 +73,7 @@
                                 <i class="fa-solid fa-image text-[var(--color-steel)] text-2xl"></i>
                             </div>
                         @endif
-                        <input type="file" name="store_logo" accept="image/*" id="logo-input" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500" data-crop="logo" data-aspect="1">
+                        <input type="file" name="store_logo" accept="image/*" id="logo-input" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]" data-crop="logo" data-aspect="1">
                         @error('store_logo') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                         <p class="mt-1 text-xs text-[var(--color-steel)]">Max 2MB. PNG, JPG, or WebP. Square aspect ratio recommended.</p>
                     </div>
@@ -86,7 +86,7 @@
                                 <i class="fa-solid fa-image text-[var(--color-steel)] text-xl"></i>
                             </div>
                         @endif
-                        <input type="file" name="favicon" accept="image/*" id="favicon-input" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500" data-crop="favicon" data-aspect="1">
+                        <input type="file" name="favicon" accept="image/*" id="favicon-input" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]" data-crop="favicon" data-aspect="1">
                         @error('favicon') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                         <p class="mt-1 text-xs text-[var(--color-steel)]">Max 500KB. ICO, PNG, JPG, or WebP. Square aspect ratio recommended.</p>
                     </div>
@@ -100,7 +100,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Timezone</label>
-                        <select name="timezone" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+                        <select name="timezone" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
                             @foreach(\DateTimeZone::listIdentifiers() as $tz)
                                 <option value="{{ $tz }}" {{ old('timezone', $settings['timezone'] ?? '') === $tz ? 'selected' : '' }}>{{ $tz }}</option>
                             @endforeach
@@ -118,38 +118,38 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Email</label>
-                        <input type="email" name="store_email" value="{{ old('store_email', $settings['store_email'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+                        <input type="email" name="store_email" value="{{ old('store_email', $settings['store_email'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
                         @error('store_email') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Phone</label>
-                        <input type="text" name="store_phone" value="{{ old('store_phone', $settings['store_phone'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" name="store_phone" value="{{ old('store_phone', $settings['store_phone'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
                         @error('store_phone') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">WhatsApp</label>
-                        <input type="text" name="whatsapp" value="{{ old('whatsapp', $settings['whatsapp'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" name="whatsapp" value="{{ old('whatsapp', $settings['whatsapp'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
                         @error('whatsapp') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Business Hours</label>
-                        <input type="text" name="business_hours" value="{{ old('business_hours', $settings['business_hours'] ?? '') }}" placeholder="Mon - Sat: 9am - 6pm" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" name="business_hours" value="{{ old('business_hours', $settings['business_hours'] ?? '') }}" placeholder="Mon - Sat: 9am - 6pm" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
                         @error('business_hours') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     </div>
                     <div class="sm:col-span-2">
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Address</label>
-                        <textarea name="store_address" rows="2" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">{{ old('store_address', $settings['store_address'] ?? '') }}</textarea>
+                        <textarea name="store_address" rows="2" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">{{ old('store_address', $settings['store_address'] ?? '') }}</textarea>
                         @error('store_address') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">City</label>
-                        <input type="text" name="city" value="{{ old('city', $settings['city'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" name="city" value="{{ old('city', $settings['city'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
                         @error('city') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Store Country</label>
-                        <select name="default_country" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+                        <select name="default_country" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
                             <option value="PK" {{ old('default_country', $settings['default_country'] ?? '') === 'PK' ? 'selected' : '' }}>PK</option>
                             <option value="US" {{ old('default_country', $settings['default_country'] ?? '') === 'US' ? 'selected' : '' }}>United States (USD)</option>
                             <option value="GB" {{ old('default_country', $settings['default_country'] ?? '') === 'GB' ? 'selected' : '' }}>United Kingdom (GBP)</option>
@@ -172,17 +172,17 @@
                 <div class="grid grid-cols-1 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Meta Title</label>
-                        <input type="text" name="meta_title" value="{{ old('meta_title', $settings['meta_title'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" name="meta_title" value="{{ old('meta_title', $settings['meta_title'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
                         @error('meta_title') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Meta Description</label>
-                        <textarea name="meta_description" rows="2" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">{{ old('meta_description', $settings['meta_description'] ?? '') }}</textarea>
+                        <textarea name="meta_description" rows="2" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">{{ old('meta_description', $settings['meta_description'] ?? '') }}</textarea>
                         @error('meta_description') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Meta Keywords</label>
-                        <input type="text" name="meta_keywords" value="{{ old('meta_keywords', $settings['meta_keywords'] ?? '') }}" placeholder="ecommerce, shop" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" name="meta_keywords" value="{{ old('meta_keywords', $settings['meta_keywords'] ?? '') }}" placeholder="ecommerce, shop" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
                         @error('meta_keywords') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     </div>
                 </div>
@@ -243,27 +243,27 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1"><i class="fa-brands fa-facebook text-[var(--color-red)] mr-1"></i>Facebook URL</label>
-                        <input type="url" name="facebook_url" value="{{ old('facebook_url', $settings['facebook_url'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+                        <input type="url" name="facebook_url" value="{{ old('facebook_url', $settings['facebook_url'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
                         @error('facebook_url') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1"><i class="fa-brands fa-instagram text-[var(--color-red)] mr-1"></i>Instagram URL</label>
-                        <input type="url" name="instagram_url" value="{{ old('instagram_url', $settings['instagram_url'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+                        <input type="url" name="instagram_url" value="{{ old('instagram_url', $settings['instagram_url'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
                         @error('instagram_url') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1"><i class="fa-brands fa-x-twitter text-[var(--color-ink)] mr-1"></i>Twitter URL</label>
-                        <input type="url" name="twitter_url" value="{{ old('twitter_url', $settings['twitter_url'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+                        <input type="url" name="twitter_url" value="{{ old('twitter_url', $settings['twitter_url'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
                         @error('twitter_url') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1"><i class="fa-brands fa-youtube text-[var(--color-red)] mr-1"></i>YouTube URL</label>
-                        <input type="url" name="youtube_url" value="{{ old('youtube_url', $settings['youtube_url'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+                        <input type="url" name="youtube_url" value="{{ old('youtube_url', $settings['youtube_url'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
                         @error('youtube_url') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1"><i class="fa-brands fa-tiktok text-[var(--color-ink)] mr-1"></i>TikTok URL</label>
-                        <input type="url" name="tiktok_url" value="{{ old('tiktok_url', $settings['tiktok_url'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+                        <input type="url" name="tiktok_url" value="{{ old('tiktok_url', $settings['tiktok_url'] ?? '') }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
                         @error('tiktok_url') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     </div>
                 </div>
@@ -276,7 +276,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Currency</label>
-                        <select name="currency" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+                        <select name="currency" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
                             <option value="CHF" {{ old('currency', $settings['currency'] ?? '') === 'CHF' ? 'selected' : '' }}>CHF (Swiss Franc)</option>
                             <option value="USD" {{ old('currency', $settings['currency'] ?? '') === 'USD' ? 'selected' : '' }}>USD (US Dollar)</option>
                             <option value="EUR" {{ old('currency', $settings['currency'] ?? '') === 'EUR' ? 'selected' : '' }}>EUR (Euro)</option>
@@ -290,7 +290,7 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Products Per Page</label>
-                        <input type="number" name="products_per_page" value="{{ old('products_per_page', $settings['products_per_page'] ?? '') }}" min="1" max="100" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+                        <input type="number" name="products_per_page" value="{{ old('products_per_page', $settings['products_per_page'] ?? '') }}" min="1" max="100" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
                         @error('products_per_page') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     </div>
                     <div class="flex items-center justify-between p-4 border rounded-lg">
@@ -463,14 +463,14 @@
                             <span class="text-sm font-medium text-[var(--color-ink-soft)]">Guest Checkout</span>
                             <p class="text-xs text-[var(--color-steel)]">Allow customers to order without an account.</p>
                         </div>
-                        <input type="checkbox" name="guest_checkout" value="1" {{ filter_var($settings['guest_checkout'] ?? '', FILTER_VALIDATE_BOOLEAN) ? 'checked' : '' }} class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-indigo-500">
+                        <input type="checkbox" name="guest_checkout" value="1" {{ filter_var($settings['guest_checkout'] ?? '', FILTER_VALIDATE_BOOLEAN) ? 'checked' : '' }} class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)]">
                     </label>
                     <label class="flex items-center justify-between p-3 border rounded-lg hover:bg-[var(--color-paper-dim)] cursor-pointer">
                         <div>
                             <span class="text-sm font-medium text-[var(--color-ink-soft)]">Customer Registration</span>
                             <p class="text-xs text-[var(--color-steel)]">Allow new customers to create an account.</p>
                         </div>
-                        <input type="checkbox" name="registration" value="1" {{ filter_var($settings['registration'] ?? '', FILTER_VALIDATE_BOOLEAN) ? 'checked' : '' }} class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-indigo-500">
+                        <input type="checkbox" name="registration" value="1" {{ filter_var($settings['registration'] ?? '', FILTER_VALIDATE_BOOLEAN) ? 'checked' : '' }} class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)]">
                     </label>
                     <label class="flex items-center justify-between p-4 border rounded-lg hover:bg-[var(--color-paper-dim)] cursor-pointer transition-all">
                         <div>
@@ -521,7 +521,7 @@
                 // Validate file type
                 const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/x-icon', ];
                 if (!validTypes.includes(file.type)) {
-                    alert('Please select a valid image file (JPEG, PNG, WebP, GIF, ICO, or HEIC/HEIF).');
+                    showToast('Please select a valid image file (JPEG, PNG, WebP, GIF, ICO, or HEIC/HEIF).', 'error');
                     this.value = '';
                     return;
                 }
@@ -529,7 +529,7 @@
                 // Validate file size
                 const maxSize = this.dataset.crop === 'favicon' ? 500 * 1024 : 2 * 1024 * 1024;
                 if (file.size > maxSize) {
-                    alert(`File size must be less than ${maxSize / 1024}KB.`);
+                    showToast(`File size must be less than ${maxSize / 1024}KB.`, 'error');
                     this.value = '';
                     return;
                 }

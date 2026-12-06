@@ -26,6 +26,17 @@ class BannerController extends Controller
         return $validated;
     }
 
+    private function processImages($files): array
+    {
+        $paths = [];
+
+        foreach ($files as $file) {
+            $paths[] = $this->compression->compress($file, 1400, 82)->store('banners', 'public');
+        }
+
+        return $paths;
+    }
+
     public function index(Request $request)
     {
         $request->validate([
@@ -97,6 +108,11 @@ class BannerController extends Controller
 
         if ($request->input('position') === 'sale') {
             unset($validated['image']);
+            unset($validated['images']);
+        } elseif ($request->hasFile('images')) {
+            $images = $this->processImages($request->file('images'));
+            $validated['images'] = $images;
+            unset($validated['image']);
         } elseif ($request->hasFile('image')) {
             $validated['image'] = $this->compression->compress($request->file('image'), 1400, 82)->store('banners', 'public');
         }
@@ -122,12 +138,26 @@ class BannerController extends Controller
             if ($banner->image) {
                 Storage::disk('public')->delete($banner->image);
             }
+            foreach ($banner->images as $img) {
+                Storage::disk('public')->delete($img);
+            }
             $validated['image'] = null;
+            $validated['images'] = [];
+        } elseif ($request->hasFile('images')) {
+            foreach ($banner->images as $img) {
+                Storage::disk('public')->delete($img);
+            }
+            $validated['images'] = $this->processImages($request->file('images'));
+            unset($validated['image']);
         } elseif ($request->hasFile('image')) {
             if ($banner->image) {
                 Storage::disk('public')->delete($banner->image);
             }
+            foreach ($banner->images as $img) {
+                Storage::disk('public')->delete($img);
+            }
             $validated['image'] = $this->compression->compress($request->file('image'), 1400, 82)->store('banners', 'public');
+            $validated['images'] = [];
         }
 
         $validated = $this->normalizeDates($validated);
@@ -142,6 +172,10 @@ class BannerController extends Controller
     {
         if ($banner->image) {
             Storage::disk('public')->delete($banner->image);
+        }
+
+        foreach ($banner->images as $img) {
+            Storage::disk('public')->delete($img);
         }
 
         $banner->delete();

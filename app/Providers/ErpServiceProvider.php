@@ -2,11 +2,42 @@
 
 namespace App\Providers;
 
+use App\Models\Account;
+use App\Models\Batch;
+use App\Models\Bill;
+use App\Models\BillLine;
+use App\Models\CashDrawer;
+use App\Models\Company;
+use App\Models\CreditNote;
+use App\Models\CreditNoteLine;
+use App\Models\Customer;
+use App\Models\DeliveryNote;
+use App\Models\DeliveryNoteLine;
+use App\Models\GoodsReceipt;
+use App\Models\GoodsReceiptLine;
+use App\Models\Invoice;
+use App\Models\InvoiceLine;
+use App\Models\JournalEntry;
+use App\Models\JournalLine;
+use App\Models\Location;
+use App\Models\Order;
+use App\Models\OrderLine;
+use App\Models\PaymentMethod;
+use App\Models\PosShift;
+use App\Models\PosTransaction;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderLine;
+use App\Models\Quote;
+use App\Models\QuoteLine;
+use App\Models\StockMovement;
+use App\Models\Supplier;
 use App\Services\ERP\Accounting\JournalService;
 use App\Services\ERP\Inventory\InventoryService;
+use App\Services\ERP\POS\PosService;
 use App\Services\ERP\Purchasing\PurchasingService;
 use App\Services\ERP\Sales\SalesService;
-use App\Services\ERP\POS\PosService;
 use Illuminate\Support\ServiceProvider;
 
 class ErpServiceProvider extends ServiceProvider
@@ -15,33 +46,33 @@ class ErpServiceProvider extends ServiceProvider
     {
         $this->app->singleton(JournalService::class, function ($app) {
             return new JournalService(
-                $app->make(\App\Models\JournalEntry::class),
-                $app->make(\App\Models\JournalLine::class),
-                $app->make(\App\Models\Account::class)
+                $app->make(JournalEntry::class),
+                $app->make(JournalLine::class),
+                $app->make(Account::class)
             );
         });
 
         $this->app->singleton(InventoryService::class, function ($app) {
             return new InventoryService(
-                $app->make(\App\Models\Batch::class),
-                $app->make(\App\Models\StockMovement::class),
-                $app->make(\App\Models\Location::class)
+                $app->make(Batch::class),
+                $app->make(StockMovement::class),
+                $app->make(Location::class)
             );
         });
 
         $this->app->singleton(PurchasingService::class, function ($app) {
             return new PurchasingService(
-                $app->make(\App\Models\PurchaseOrder::class),
-                $app->make(\App\Models\PurchaseOrderLine::class),
-                $app->make(\App\Models\GoodsReceipt::class),
-                $app->make(\App\Models\GoodsReceiptLine::class),
-                $app->make(\App\Models\Bill::class),
-                $app->make(\App\Models\BillLine::class),
-                $app->make(\App\Models\Supplier::class),
-                $app->make(\App\Models\Product::class),
-                $app->make(\App\Models\ProductVariant::class),
-                $app->make(\App\Models\Location::class),
-                $app->make(\App\Models\Batch::class),
+                $app->make(PurchaseOrder::class),
+                $app->make(PurchaseOrderLine::class),
+                $app->make(GoodsReceipt::class),
+                $app->make(GoodsReceiptLine::class),
+                $app->make(Bill::class),
+                $app->make(BillLine::class),
+                $app->make(Supplier::class),
+                $app->make(Product::class),
+                $app->make(ProductVariant::class),
+                $app->make(Location::class),
+                $app->make(Batch::class),
                 $app->make(InventoryService::class),
                 $app->make(JournalService::class)
             );
@@ -49,22 +80,22 @@ class ErpServiceProvider extends ServiceProvider
 
         $this->app->singleton(SalesService::class, function ($app) {
             return new SalesService(
-                $app->make(\App\Models\Quote::class),
-                $app->make(\App\Models\QuoteLine::class),
-                $app->make(\App\Models\Order::class),
-                $app->make(\App\Models\OrderLine::class),
-                $app->make(\App\Models\DeliveryNote::class),
-                $app->make(\App\Models\DeliveryNoteLine::class),
-                $app->make(\App\Models\Invoice::class),
-                $app->make(\App\Models\InvoiceLine::class),
-                $app->make(\App\Models\CreditNote::class),
-                $app->make(\App\Models\CreditNoteLine::class),
-                $app->make(\App\Models\Customer::class),
-                $app->make(\App\Models\Product::class),
-                $app->make(\App\Models\ProductVariant::class),
-                $app->make(\App\Models\Location::class),
-                $app->make(\App\Models\Batch::class),
-                $app->make(\App\Models\Company::class),
+                $app->make(Quote::class),
+                $app->make(QuoteLine::class),
+                $app->make(Order::class),
+                $app->make(OrderLine::class),
+                $app->make(DeliveryNote::class),
+                $app->make(DeliveryNoteLine::class),
+                $app->make(Invoice::class),
+                $app->make(InvoiceLine::class),
+                $app->make(CreditNote::class),
+                $app->make(CreditNoteLine::class),
+                $app->make(Customer::class),
+                $app->make(Product::class),
+                $app->make(ProductVariant::class),
+                $app->make(Location::class),
+                $app->make(Batch::class),
+                $app->make(Company::class),
                 $app->make(InventoryService::class),
                 $app->make(JournalService::class)
             );
@@ -72,17 +103,16 @@ class ErpServiceProvider extends ServiceProvider
 
         $this->app->singleton(PosService::class, function ($app) {
             return new PosService(
-                $app->make(\App\Models\PosDevice::class),
-                $app->make(\App\Models\PosShift::class),
-                $app->make(\App\Models\PosTransaction::class),
-                $app->make(\App\Models\CashDrawer::class),
-                $app->make(\App\Models\Invoice::class),
-                $app->make(\App\Models\InvoiceLine::class),
-                $app->make(\App\Models\Customer::class),
-                $app->make(\App\Models\Product::class),
-                $app->make(\App\Models\ProductVariant::class),
-                $app->make(\App\Models\PaymentMethod::class),
-                $app->make(\App\Models\Location::class),
+                $app->make(PosShift::class),
+                $app->make(PosTransaction::class),
+                $app->make(CashDrawer::class),
+                $app->make(Invoice::class),
+                $app->make(InvoiceLine::class),
+                $app->make(Customer::class),
+                $app->make(Product::class),
+                $app->make(ProductVariant::class),
+                $app->make(PaymentMethod::class),
+                $app->make(Location::class),
                 $app->make(InventoryService::class),
                 $app->make(JournalService::class)
             );

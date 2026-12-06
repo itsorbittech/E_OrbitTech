@@ -55,7 +55,7 @@
             </div>
             <label class="flex items-center gap-3 cursor-pointer pt-2 border-t hairline">
                 <input type="hidden" name="show_on_site" value="0">
-                <input type="checkbox" name="show_on_site" value="1" {{ old('show_on_site') ? 'checked' : '' }} class="w-5 h-5 rounded border-gray-300 text-[var(--color-red)] focus:ring-[var(--color-red)]">
+                <input type="checkbox" name="show_on_site" value="1" {{ old('show_on_site') ? 'checked' : '' }} class="w-5 h-5 rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)]">
                 <span>
                     <span class="block text-sm font-medium text-[var(--color-ink)]">Show on storefront</span>
                     <span class="block text-xs text-[var(--color-steel)]">Post must also be Published and the Blogs feature enabled in Settings.</span>
@@ -63,7 +63,7 @@
             </label>
             <label class="flex items-center gap-3 cursor-pointer pt-2 border-t hairline">
                 <input type="hidden" name="is_featured" value="0">
-                <input type="checkbox" name="is_featured" value="1" {{ old('is_featured') ? 'checked' : '' }} class="w-5 h-5 rounded border-gray-300 text-[var(--color-red)] focus:ring-[var(--color-red)]">
+                <input type="checkbox" name="is_featured" value="1" {{ old('is_featured') ? 'checked' : '' }} class="w-5 h-5 rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)]">
                 <span>
                     <span class="block text-sm font-medium text-[var(--color-ink)]">Featured post</span>
                     <span class="block text-xs text-[var(--color-steel)]">Featured posts appear at the top of the blog listing.</span>

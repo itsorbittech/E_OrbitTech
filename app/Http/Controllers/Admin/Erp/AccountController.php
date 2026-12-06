@@ -7,6 +7,7 @@ use App\Models\Account;
 use App\Models\Company;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class AccountController extends BaseController
@@ -85,12 +86,12 @@ class AccountController extends BaseController
             'is_control' => 'boolean',
             'is_active' => 'boolean',
             'opening_balance' => 'nullable|numeric',
-            'description' => 'nullable|string',
         ]);
 
         $validated['is_control'] = $validated['is_control'] ?? false;
         $validated['is_active'] = $validated['is_active'] ?? true;
         $validated['opening_balance'] = $validated['opening_balance'] ?? 0;
+        $validated['account_type_id'] = $this->resolveAccountTypeId($validated['type']);
 
         DB::beginTransaction();
         try {
@@ -101,7 +102,8 @@ class AccountController extends BaseController
                 ->with('success', 'Account created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to create Account: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to create Account.');
         }
     }
 
@@ -147,11 +149,11 @@ class AccountController extends BaseController
             'is_control' => 'boolean',
             'is_active' => 'boolean',
             'opening_balance' => 'nullable|numeric',
-            'description' => 'nullable|string',
         ]);
 
         $validated['is_control'] = $validated['is_control'] ?? false;
         $validated['is_active'] = $validated['is_active'] ?? true;
+        $validated['account_type_id'] = $this->resolveAccountTypeId($validated['type']);
 
         DB::beginTransaction();
         try {
@@ -162,7 +164,8 @@ class AccountController extends BaseController
                 ->with('success', 'Account updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to update Account: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to update Account.');
         }
     }
 
@@ -183,15 +186,15 @@ class AccountController extends BaseController
 
     public function toggleStatus(Request $request, Account $account)
     {
-        $account->update(['is_active' => !$account->is_active]);
+        $account->update(['is_active' => ! $account->is_active]);
 
         return back()->with('success', 'Account status updated.');
     }
 
     private function calculateAccountBalance(Account $account)
     {
-        $debits = $account->journalLines()->where('side', 'debit')->sum('amount');
-        $credits = $account->journalLines()->where('side', 'credit')->sum('amount');
+        $debits = $account->journalLines()->sum('debit');
+        $credits = $account->journalLines()->sum('credit');
 
         $openingBalance = $account->opening_balance ?? 0;
         $currentBalance = $openingBalance + $debits - $credits;
@@ -202,6 +205,27 @@ class AccountController extends BaseController
             'total_credits' => $credits,
             'current_balance' => $currentBalance,
         ];
+    }
+
+    private function resolveAccountTypeId(string $type): string
+    {
+        $existing = DB::table('account_types')->where('code', $type)->first();
+        if ($existing) {
+            return $existing->_id;
+        }
+
+        $id = Str::uuid()->toString();
+
+        DB::table('account_types')->insert([
+            '_id' => $id,
+            'code' => $type,
+            'name' => ucfirst($type),
+            'sort_order' => 0,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return $id;
     }
 
     public function tree()

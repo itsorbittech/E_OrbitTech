@@ -3,18 +3,16 @@
 namespace App\Http\Controllers\Admin\Erp;
 
 use App\Http\Controllers\Admin\BaseController;
+use App\Models\Batch;
+use App\Models\Company;
 use App\Models\GoodsReceipt;
 use App\Models\GoodsReceiptLine;
+use App\Models\Location;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderLine;
 use App\Models\Supplier;
-use App\Models\Location;
-use App\Models\Product;
-use App\Models\Company;
-use App\Models\Batch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
 
 class GoodsReceiptController extends BaseController
 {
@@ -32,10 +30,10 @@ class GoodsReceiptController extends BaseController
             $query->where('status', $request->status);
         }
         if ($request->filled('date_from')) {
-            $query->whereDate('receipt_date', '>=', $request->date_from);
+            $query->whereDate('received_date', '>=', $request->date_from);
         }
         if ($request->filled('date_to')) {
-            $query->whereDate('receipt_date', '<=', $request->date_to);
+            $query->whereDate('received_date', '<=', $request->date_to);
         }
 
         $goodsReceipts = $query->paginate(25)->withQueryString();
@@ -68,14 +66,14 @@ class GoodsReceiptController extends BaseController
             'company_id' => 'required|exists:companies,_id',
             'po_id' => 'required|exists:purchase_orders,_id',
             'location_id' => 'required|exists:locations,_id',
-            'receipt_date' => 'required|date',
+            'received_date' => 'required|date',
             'status' => 'required|in:draft,partial,completed,cancelled',
             'notes' => 'nullable|string',
             'lines' => 'required|array|min:1',
             'lines.*.po_line_id' => 'required|exists:purchase_order_lines,_id',
             'lines.*.quantity' => 'required|numeric|min:0.01',
             'lines.*.batch_number' => 'nullable|string|max:100',
-            'lines.*.expiry_date' => 'nullable|date|after:receipt_date',
+            'lines.*.expiry_date' => 'nullable|date|after:received_date',
         ]);
 
         DB::beginTransaction();
@@ -84,53 +82,57 @@ class GoodsReceiptController extends BaseController
             $linesData = $validated['lines'];
             unset($validated['lines']);
 
+            $validated['notes'] = filled($validated['notes'] ?? null)
+                ? json_encode(['note' => $validated['notes']])
+                : null;
+
             $goodsReceipt = GoodsReceipt::create(array_merge($validated, [
                 'supplier_id' => $purchaseOrder->supplier_id,
-                'grn_number' => 'GRN-' . now()->format('Ymd') . '-' . str_pad(GoodsReceipt::whereDate('created_at', today())->count() + 1, 4, '0', STR_PAD_LEFT),
+                'grn_number' => 'GRN-'.now()->format('Ymd').'-'.str_pad(GoodsReceipt::whereDate('created_at', today())->count() + 1, 4, '0', STR_PAD_LEFT),
                 'received_by' => auth()->id(),
             ]));
 
             $allLinesReceived = true;
             $anyLineReceived = false;
 
-            foreach ($linesData as $index => $line) {
+            foreach ($linesData as $line) {
                 $poLine = PurchaseOrderLine::findOrFail($line['po_line_id']);
 
                 $receivedQty = $line['quantity'];
-                $totalReceived = $poLine->goodsReceiptLines()->sum('quantity') + $receivedQty;
+                $totalReceived = $poLine->grnLines()->sum('qty_received') + $receivedQty;
 
-                if ($totalReceived > $poLine->quantity) {
-                    throw new \Exception("Received quantity exceeds ordered quantity for line {$poLine->sequence}.");
+                if ($totalReceived > $poLine->qty_ordered) {
+                    throw new \Exception('Received quantity exceeds ordered quantity for product '.$poLine->product_id.'.');
                 }
 
-                $goodsReceiptLine = GoodsReceiptLine::create([
+                $batchId = null;
+                if ($line['batch_number'] || $line['expiry_date']) {
+                    $batch = Batch::create([
+                        'company_id' => $validated['company_id'],
+                        'product_id' => $poLine->product_id,
+                        'batch_number' => $line['batch_number'] ?? 'BATCH-'.uniqid(),
+                        'expiry_date' => $line['expiry_date'] ?? null,
+                        'quantity' => $receivedQty,
+                        'received_date' => $validated['received_date'],
+                        'unit_cost' => $poLine->unit_price,
+                        'grn_id' => $goodsReceipt->_id,
+                        'supplier_id' => $purchaseOrder->supplier_id,
+                    ]);
+                    $batchId = $batch->_id;
+                }
+
+                GoodsReceiptLine::create([
                     'grn_id' => $goodsReceipt->_id,
                     'po_line_id' => $poLine->_id,
                     'product_id' => $poLine->product_id,
-                    'sequence' => $index + 1,
-                    'quantity' => $receivedQty,
-                    'unit_price' => $poLine->unit_price,
-                    'discount_percent' => $poLine->discount_percent,
-                    'tax_percent' => $poLine->tax_percent,
-                    'batch_number' => $line['batch_number'] ?? null,
-                    'expiry_date' => $line['expiry_date'] ?? null,
+                    'batch_id' => $batchId,
+                    'qty_received' => $receivedQty,
+                    'qty_accepted' => $receivedQty,
+                    'unit_cost' => $poLine->unit_price,
                 ]);
 
-                if ($line['batch_number'] || $line['expiry_date']) {
-                    Batch::create([
-                        'company_id' => $validated['company_id'],
-                        'product_id' => $poLine->product_id,
-                        'batch_number' => $line['batch_number'] ?? 'BATCH-' . $goodsReceiptLine->_id,
-                        'expiry_date' => $line['expiry_date'],
-                        'quantity' => $receivedQty,
-                        'received_date' => $validated['receipt_date'],
-                        'cost_price' => $poLine->unit_price,
-                        'grn_line_id' => $goodsReceiptLine->_id,
-                    ]);
-                }
-
                 $anyLineReceived = true;
-                if ($totalReceived < $poLine->quantity) {
+                if ($totalReceived < $poLine->qty_ordered) {
                     $allLinesReceived = false;
                 }
             }
@@ -147,7 +149,8 @@ class GoodsReceiptController extends BaseController
                 ->with('success', 'Goods Receipt created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to create Goods Receipt: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to create Goods Receipt.');
         }
     }
 
@@ -160,7 +163,7 @@ class GoodsReceiptController extends BaseController
 
     public function edit(GoodsReceipt $goodsReceipt)
     {
-        if (!in_array($goodsReceipt->status, ['draft', 'partial'])) {
+        if (! in_array($goodsReceipt->status, ['draft', 'partial'])) {
             return back()->with('error', 'Only draft or partial receipts can be edited.');
         }
 
@@ -177,7 +180,7 @@ class GoodsReceiptController extends BaseController
 
     public function update(Request $request, GoodsReceipt $goodsReceipt)
     {
-        if (!in_array($goodsReceipt->status, ['draft', 'partial'])) {
+        if (! in_array($goodsReceipt->status, ['draft', 'partial'])) {
             return back()->with('error', 'Only draft or partial receipts can be updated.');
         }
 
@@ -185,14 +188,14 @@ class GoodsReceiptController extends BaseController
             'company_id' => 'required|exists:companies,_id',
             'po_id' => 'required|exists:purchase_orders,_id',
             'location_id' => 'required|exists:locations,_id',
-            'receipt_date' => 'required|date',
+            'received_date' => 'required|date',
             'status' => 'required|in:draft,partial,completed,cancelled',
             'notes' => 'nullable|string',
             'lines' => 'required|array|min:1',
             'lines.*.po_line_id' => 'required|exists:purchase_order_lines,_id',
             'lines.*.quantity' => 'required|numeric|min:0.01',
             'lines.*.batch_number' => 'nullable|string|max:100',
-            'lines.*.expiry_date' => 'nullable|date|after:receipt_date',
+            'lines.*.expiry_date' => 'nullable|date|after:received_date',
         ]);
 
         DB::beginTransaction();
@@ -200,6 +203,10 @@ class GoodsReceiptController extends BaseController
             $purchaseOrder = PurchaseOrder::findOrFail($validated['po_id']);
             $linesData = $validated['lines'];
             unset($validated['lines']);
+
+            $validated['notes'] = filled($validated['notes'] ?? null)
+                ? json_encode(['note' => $validated['notes']])
+                : null;
 
             $goodsReceipt->update(array_merge($validated, [
                 'supplier_id' => $purchaseOrder->supplier_id,
@@ -210,46 +217,46 @@ class GoodsReceiptController extends BaseController
             $allLinesReceived = true;
             $anyLineReceived = false;
 
-            foreach ($linesData as $index => $line) {
+            foreach ($linesData as $line) {
                 $poLine = PurchaseOrderLine::findOrFail($line['po_line_id']);
 
                 $receivedQty = $line['quantity'];
-                $totalReceived = $poLine->goodsReceiptLines()
+                $totalReceived = $poLine->grnLines()
                     ->where('grn_id', '!=', $goodsReceipt->_id)
-                    ->sum('quantity') + $receivedQty;
+                    ->sum('qty_received') + $receivedQty;
 
-                if ($totalReceived > $poLine->quantity) {
-                    throw new \Exception("Received quantity exceeds ordered quantity for line {$poLine->sequence}.");
+                if ($totalReceived > $poLine->qty_ordered) {
+                    throw new \Exception('Received quantity exceeds ordered quantity for product '.$poLine->product_id.'.');
                 }
 
-                $goodsReceiptLine = GoodsReceiptLine::create([
+                $batchId = null;
+                if ($line['batch_number'] || $line['expiry_date']) {
+                    $batch = Batch::create([
+                        'company_id' => $validated['company_id'],
+                        'product_id' => $poLine->product_id,
+                        'batch_number' => $line['batch_number'] ?? 'BATCH-'.uniqid(),
+                        'expiry_date' => $line['expiry_date'] ?? null,
+                        'quantity' => $receivedQty,
+                        'received_date' => $validated['received_date'],
+                        'unit_cost' => $poLine->unit_price,
+                        'grn_id' => $goodsReceipt->_id,
+                        'supplier_id' => $purchaseOrder->supplier_id,
+                    ]);
+                    $batchId = $batch->_id;
+                }
+
+                GoodsReceiptLine::create([
                     'grn_id' => $goodsReceipt->_id,
                     'po_line_id' => $poLine->_id,
                     'product_id' => $poLine->product_id,
-                    'sequence' => $index + 1,
-                    'quantity' => $receivedQty,
-                    'unit_price' => $poLine->unit_price,
-                    'discount_percent' => $poLine->discount_percent,
-                    'tax_percent' => $poLine->tax_percent,
-                    'batch_number' => $line['batch_number'] ?? null,
-                    'expiry_date' => $line['expiry_date'] ?? null,
+                    'batch_id' => $batchId,
+                    'qty_received' => $receivedQty,
+                    'qty_accepted' => $receivedQty,
+                    'unit_cost' => $poLine->unit_price,
                 ]);
 
-                if ($line['batch_number'] || $line['expiry_date']) {
-                    Batch::create([
-                        'company_id' => $validated['company_id'],
-                        'product_id' => $poLine->product_id,
-                        'batch_number' => $line['batch_number'] ?? 'BATCH-' . $goodsReceiptLine->_id,
-                        'expiry_date' => $line['expiry_date'],
-                        'quantity' => $receivedQty,
-                        'received_date' => $validated['receipt_date'],
-                        'cost_price' => $poLine->unit_price,
-                        'grn_line_id' => $goodsReceiptLine->_id,
-                    ]);
-                }
-
                 $anyLineReceived = true;
-                if ($totalReceived < $poLine->quantity) {
+                if ($totalReceived < $poLine->qty_ordered) {
                     $allLinesReceived = false;
                 }
             }
@@ -265,14 +272,15 @@ class GoodsReceiptController extends BaseController
             return redirect()->route('admin.erp.purchasing.goods-receipts.show', $goodsReceipt)
                 ->with('success', 'Goods Receipt updated successfully.');
         } catch (\Exception $e) {
-            DB::roll Back();
-            return back()->withInput()->with('error', 'Failed to update Goods Receipt: ' . $e->getMessage());
+            DB::rollBack();
+
+            return back()->withInput()->with('error', 'Failed to update Goods Receipt.');
         }
     }
 
     public function destroy(GoodsReceipt $goodsReceipt)
     {
-        if (!in_array($goodsReceipt->status, ['draft', 'cancelled'])) {
+        if (! in_array($goodsReceipt->status, ['draft', 'cancelled'])) {
             return back()->with('error', 'Only draft or cancelled receipts can be deleted.');
         }
 
@@ -289,17 +297,17 @@ class GoodsReceiptController extends BaseController
         $po = PurchaseOrder::with('lines.product')->findOrFail($poId);
 
         $lines = $po->lines->map(function ($line) {
-            $received = $line->goodsReceiptLines()->sum('quantity');
+            $received = $line->grnLines()->sum('qty_received');
+
             return [
                 'id' => $line->_id,
-                'sequence' => $line->sequence,
                 'product' => $line->product,
-                'ordered' => $line->quantity,
+                'ordered' => $line->qty_ordered,
                 'received' => $received,
-                'remaining' => $line->quantity - $received,
+                'remaining' => $line->qty_ordered - $received,
                 'unit_price' => $line->unit_price,
                 'discount_percent' => $line->discount_percent,
-                'tax_percent' => $line->tax_percent,
+                'tax_percent' => $line->tax_rate * 100,
             ];
         })->filter(function ($line) {
             return $line['remaining'] > 0;

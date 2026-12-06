@@ -156,7 +156,7 @@ class ProductController extends Controller
     {
         $request->validate([
             'images' => 'required|array',
-            'images.*' => 'image|max:5120|mimes:jpeg,png,jpg,gif,webp',
+            'images.*' => 'image|max:5120|mimes:jpeg,png,jpg,gif,webp,heic,heif',
         ]);
 
         $this->productService->uploadImages($product, $request->file('images'));

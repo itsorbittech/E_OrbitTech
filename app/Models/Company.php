@@ -17,19 +17,12 @@ class Company extends PrefixedModel
     protected $fillable = [
         'tenant_id',
         'name',
-        'legal_name',
+        'registration_number',
         'ntn',
         'strn',
         'address',
-        'phone',
-        'email',
-        'website',
-        'logo',
-        'currency',
-        'timezone',
-        'fiscal_year_start',
-        'is_active',
         'settings',
+        'is_active',
     ];
 
     protected function casts(): array
@@ -49,16 +42,6 @@ class Company extends PrefixedModel
     public function locations(): HasMany
     {
         return $this->hasMany(Location::class, 'company_id', '_id');
-    }
-
-    public function users(): HasMany
-    {
-        return $this->hasMany(User::class, 'company_id', '_id');
-    }
-
-    public function products(): HasMany
-    {
-        return $this->hasMany(Product::class, 'company_id', '_id');
     }
 
     public function customers(): HasMany

@@ -19,12 +19,9 @@ class Location extends PrefixedModel
         'code',
         'name',
         'type',
+        'parent_id',
         'address',
-        'phone',
-        'email',
-        'manager_id',
         'is_active',
-        'is_default',
         'settings',
     ];
 

@@ -2,8 +2,6 @@
 
 namespace App\Models;
 
-use App\Traits\PrefixedId;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -20,18 +18,29 @@ class GoodsReceipt extends PrefixedModel
         'po_id',
         'supplier_id',
         'location_id',
-        'receipt_date',
+        'received_date',
+        'received_by',
         'status',
         'notes',
-        'received_by',
-        'journal_entry_id',
+        'bill_id',
     ];
 
     protected function casts(): array
     {
         return [
-            'receipt_date' => 'date',
+            'received_date' => 'date',
         ];
+    }
+
+    public function getNotesAttribute($value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        $decoded = json_decode($value, true);
+
+        return is_array($decoded) ? ($decoded['note'] ?? null) : $value;
     }
 
     public function company(): BelongsTo

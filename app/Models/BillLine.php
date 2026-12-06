@@ -2,8 +2,6 @@
 
 namespace App\Models;
 
-use App\Traits\PrefixedId;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BillLine extends PrefixedModel
@@ -12,18 +10,12 @@ class BillLine extends PrefixedModel
 
     protected $fillable = [
         'bill_id',
-        'po_line_id',
         'grn_line_id',
-        'product_id',
-        'variant_id',
-        'batch_id',
+        'description',
         'qty',
         'unit_price',
         'tax_rate',
-        'discount_percent',
-        'discount_amount',
         'line_total',
-        'cogs_journal_entry_id',
     ];
 
     protected function casts(): array
@@ -32,8 +24,6 @@ class BillLine extends PrefixedModel
             'qty' => 'integer',
             'unit_price' => 'decimal:4',
             'tax_rate' => 'decimal:4',
-            'discount_percent' => 'decimal:2',
-            'discount_amount' => 'decimal:4',
             'line_total' => 'decimal:4',
         ];
     }

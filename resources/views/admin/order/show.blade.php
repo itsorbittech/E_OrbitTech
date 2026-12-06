@@ -37,17 +37,17 @@
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
         <div class="bg-[var(--color-paper)] rounded-lg border hairline p-4">
             <p class="text-sm text-[var(--color-steel)] mb-1">Order Status</p>
-            <span class="inline-flex px-3 py-1 text-sm font-medium rounded-full bg-blue-100 text-blue-800">{{ $order->status?->label() ?? 'Unknown' }}</span>
+            <span class="inline-flex px-3 py-1 text-sm font-medium rounded-full bg-[var(--color-blue)]/10 text-[var(--color-blue)]">{{ $order->status?->label() ?? 'Unknown' }}</span>
         </div>
         <div class="bg-[var(--color-paper)] rounded-lg border hairline p-4">
             <p class="text-sm text-[var(--color-steel)] mb-1">Payment Status</p>
-            <span class="inline-flex px-3 py-1 text-sm font-medium rounded-full {{ $order->payment_status?->value === 'paid' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800' }}">
+            <span class="inline-flex px-3 py-1 text-sm font-medium rounded-full {{ $order->payment_status?->value === 'paid' ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-amber)]/10 text-[var(--color-amber)]' }}">
                 {{ $order->payment_status?->label() ?? 'Pending' }}
             </span>
         </div>
         <div class="bg-[var(--color-paper)] rounded-lg border hairline p-4">
             <p class="text-sm text-[var(--color-steel)] mb-1">Fulfillment Status</p>
-            <span class="inline-flex px-3 py-1 text-sm font-medium rounded-full bg-purple-100 text-purple-800">{{ $order->fulfillment_status?->label() ?? 'Pending' }}</span>
+            <span class="inline-flex px-3 py-1 text-sm font-medium rounded-full bg-[var(--color-purple)]/10 text-[var(--color-purple)]">{{ $order->fulfillment_status?->label() ?? 'Pending' }}</span>
         </div>
         <div class="bg-[var(--color-paper)] rounded-lg border hairline p-4">
             <p class="text-sm text-[var(--color-steel)] mb-1">Total Amount</p>
@@ -104,7 +104,7 @@
                         <p class="flex items-center gap-2"><i class="fa-solid fa-phone w-4"></i> {{ $phone }}</p>
                     @endif
                     @if($isActive !== null)
-                        <p class="flex items-center gap-2"><i class="fa-solid fa-circle w-2 {{ $isActive ? 'text-green-500' : 'text-red-500' }}"></i> {{ $isActive ? 'Active' : 'Inactive' }}</p>
+                        <p class="flex items-center gap-2"><i class="fa-solid fa-circle w-2 {{ $isActive ? 'text-[var(--color-sale)]' : 'text-[var(--color-red)]' }}"></i> {{ $isActive ? 'Active' : 'Inactive' }}</p>
                     @endif
                     @if($id && $idLabel)
                         <hr class="my-2 border-[var(--color-paper-dim)]">
@@ -164,7 +164,7 @@
                     </div>
                     <div class="flex justify-between items-center">
                         <span>Payment Status:</span>
-                        <span class="inline-flex px-2.5 py-1 text-xs font-medium rounded-full {{ $order->payment_status?->value === 'paid' ? 'bg-green-100 text-green-800' : ($order->payment_status?->value === 'refunded' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800') }}">
+                        <span class="inline-flex px-2.5 py-1 text-xs font-medium rounded-full {{ $order->payment_status?->value === 'paid' ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : ($order->payment_status?->value === 'refunded' ? 'bg-[var(--color-red)]/10 text-[var(--color-red-dark)]' : 'bg-[var(--color-amber)]/10 text-[var(--color-amber)]') }}">
                             {{ $order->payment_status?->label() ?? 'Pending' }}
                         </span>
                     </div>
@@ -202,8 +202,8 @@
                     </div>
                     @if(($order->discount ?? 0) > 0)
                     <div class="flex justify-between">
-                        <span class="text-green-600">Discount{{ $order->coupon_code ? ' (' . $order->coupon_code . ')' : '' }}:</span>
-                        <span class="font-medium text-green-600">-{{ format_currency($order->discount) }}</span>
+                        <span class="text-[var(--color-sale)]">Discount{{ $order->coupon_code ? ' (' . $order->coupon_code . ')' : '' }}:</span>
+                        <span class="font-medium text-[var(--color-sale)]">-{{ format_currency($order->discount) }}</span>
                     </div>
                     @endif
                     @if(($order->additional_charges ?? 0) > 0)
@@ -249,7 +249,7 @@
                     <div class="flex items-center gap-4">
                         <div class="flex items-center gap-2">
                             <span class="text-sm text-[var(--color-steel)]">Fulfillment Status:</span>
-                            <span class="inline-flex px-2.5 py-1 text-xs font-medium rounded-full bg-purple-100 text-purple-800">{{ $order->fulfillment_status?->label() ?? 'Pending' }}</span>
+                            <span class="inline-flex px-2.5 py-1 text-xs font-medium rounded-full bg-[var(--color-purple)]/10 text-[var(--color-purple)]">{{ $order->fulfillment_status?->label() ?? 'Pending' }}</span>
                         </div>
                         @if($order->tracking_number)
                             <div class="flex items-center gap-2">
@@ -307,8 +307,8 @@
                             </tr>
                             @if(($order->discount ?? 0) > 0)
                                 <tr>
-                                    <td colspan="4" class="py-1 text-right text-green-600">Discount{{ $order->coupon_code ? ' (' . $order->coupon_code . ')' : '' }}</td>
-                                    <td class="py-1 text-right text-green-600">-{{ format_currency($order->discount) }}</td>
+                                    <td colspan="4" class="py-1 text-right text-[var(--color-sale)]">Discount{{ $order->coupon_code ? ' (' . $order->coupon_code . ')' : '' }}</td>
+                                    <td class="py-1 text-right text-[var(--color-sale)]">-{{ format_currency($order->discount) }}</td>
                                 </tr>
                             @endif
                             @if(($order->additional_charges ?? 0) > 0)

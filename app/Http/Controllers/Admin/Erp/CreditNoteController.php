@@ -55,7 +55,7 @@ class CreditNoteController extends BaseController
 
         $customers = Customer::where('is_active', true)->get(['_id', 'name', 'email']);
         $companies = Company::where('is_active', true)->get(['_id', 'name']);
-        $accounts = Account::where('company_id', auth()->user()->company_id ?? Company::first()->_id)
+        $accounts = Account::where('company_id', auth()->user()->company_id ?? Company::first()?->_id)
             ->where('is_active', true)
             ->where('is_control', false)
             ->get(['_id', 'code', 'name', 'type']);

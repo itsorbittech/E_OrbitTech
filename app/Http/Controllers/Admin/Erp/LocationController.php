@@ -37,45 +37,35 @@ class LocationController extends BaseController
         $companies = Company::where('is_active', true)->get(['_id', 'name']);
         $types = ['warehouse', 'store', 'office', 'other'];
 
-        return view('admin.erp.core.locations.index', compact('locations', 'companies', 'types'));
+        return view('admin.erp.master-data.locations.index', compact('locations', 'companies', 'types'));
     }
 
     public function create()
     {
         $companies = Company::where('is_active', true)->get(['_id', 'name']);
-        $types = ['warehouse', 'store', 'office', 'other'];
 
-        return view('admin.erp.core.locations.create', compact('companies', 'types'));
+        return view('admin.erp.master-data.locations.create', compact('companies'));
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
             'company_id' => 'required|exists:companies,_id',
-            'code' => ['required', 'string', 'max:20', Rule::unique('locations', 'code')->where('company_id', $request->company_id)],
+            'code' => ['required', 'string', 'max:50', Rule::unique('locations', 'code')->where('company_id', $request->company_id)],
             'name' => 'required|string|max:255',
-            'type' => 'required|in:warehouse,store,office,other',
+            'type' => 'nullable|string|max:50',
+            'parent_id' => 'nullable|exists:locations,_id',
             'address' => 'nullable|string|max:1000',
-            'city' => 'nullable|string|max:100',
-            'state' => 'nullable|string|max:100',
-            'country' => 'nullable|string|max:100',
-            'postal_code' => 'nullable|string|max:20',
-            'phone' => 'nullable|string|max:50',
-            'email' => 'nullable|email|max:255',
-            'manager_id' => 'nullable|exists:users,_id',
             'is_active' => 'boolean',
-            'is_default' => 'boolean',
             'settings' => 'nullable|json',
         ]);
 
         $validated['is_active'] = $validated['is_active'] ?? true;
-        $validated['is_default'] = $validated['is_default'] ?? false;
 
-        // If this is set as default, unset other defaults for this company
-        if ($validated['is_default']) {
-            Location::where('company_id', $validated['company_id'])
-                ->where('is_default', true)
-                ->update(['is_default' => false]);
+        if (! empty($validated['settings'])) {
+            $validated['settings'] = json_decode($validated['settings'], true);
+        } else {
+            unset($validated['settings']);
         }
 
         DB::beginTransaction();
@@ -83,19 +73,19 @@ class LocationController extends BaseController
             $location = Location::create($validated);
             DB::commit();
 
-            return redirect()->route('admin.erp.core.locations.show', $location)
+            return redirect()->route('admin.erp.master-data.locations.show', $location)
                 ->with('success', 'Location created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to create Location: ' . $e->getMessage());
+            return back()->withInput()->with('error', 'Failed to create Location.');
         }
     }
 
     public function show(Location $location)
     {
-        $location->load(['company', 'manager', 'inventories.product', 'posDevices', 'cashDrawers']);
+        $location->load(['company', 'stockMovements']);
 
-        return view('admin.erp.core.locations.show', compact('location'));
+        return view('admin.erp.master-data.locations.show', compact('location'));
     }
 
     public function edit(Location $location)
@@ -103,38 +93,28 @@ class LocationController extends BaseController
         $companies = Company::where('is_active', true)->get(['_id', 'name']);
         $types = ['warehouse', 'store', 'office', 'other'];
 
-        return view('admin.erp.core.locations.edit', compact('location', 'companies', 'types'));
+        return view('admin.erp.master-data.locations.edit', compact('location', 'companies', 'types'));
     }
 
     public function update(Request $request, Location $location)
     {
         $validated = $request->validate([
             'company_id' => 'required|exists:companies,_id',
-            'code' => ['required', 'string', 'max:20', Rule::unique('locations', 'code')->where('company_id', $request->company_id)->ignore($location->_id, '_id')],
+            'code' => ['required', 'string', 'max:50', Rule::unique('locations', 'code')->where('company_id', $request->company_id)->ignore($location->_id, '_id')],
             'name' => 'required|string|max:255',
-            'type' => 'required|in:warehouse,store,office,other',
+            'type' => 'nullable|string|max:50',
+            'parent_id' => 'nullable|exists:locations,_id',
             'address' => 'nullable|string|max:1000',
-            'city' => 'nullable|string|max:100',
-            'state' => 'nullable|string|max:100',
-            'country' => 'nullable|string|max:100',
-            'postal_code' => 'nullable|string|max:20',
-            'phone' => 'nullable|string|max:50',
-            'email' => 'nullable|email|max:255',
-            'manager_id' => ['nullable', 'exists:users,_id'],
             'is_active' => 'boolean',
-            'is_default' => 'boolean',
             'settings' => 'nullable|json',
         ]);
 
         $validated['is_active'] = $validated['is_active'] ?? true;
-        $validated['is_default'] = $validated['is_default'] ?? false;
 
-        // If this is set as default, unset other defaults for this company
-        if ($validated['is_default']) {
-            Location::where('company_id', $validated['company_id'])
-                ->where('_id', '!=', $location->_id)
-                ->where('is_default', true)
-                ->update(['is_default' => false]);
+        if (! empty($validated['settings'])) {
+            $validated['settings'] = json_decode($validated['settings'], true);
+        } else {
+            unset($validated['settings']);
         }
 
         DB::beginTransaction();
@@ -142,23 +122,23 @@ class LocationController extends BaseController
             $location->update($validated);
             DB::commit();
 
-            return redirect()->route('admin.erp.core.locations.show', $location)
+            return redirect()->route('admin.erp.master-data.locations.show', $location)
                 ->with('success', 'Location updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to update Location: ' . $e->getMessage());
+            return back()->withInput()->with('error', 'Failed to update Location.');
         }
     }
 
     public function destroy(Location $location)
     {
-        if ($location->inventories()->exists() || $location->posDevices()->exists() || $location->cashDrawers()->exists()) {
-            return back()->with('error', 'Cannot delete location with existing inventory, POS devices, or cash drawers.');
+        if ($location->stockMovements()->exists()) {
+            return back()->with('error', 'Cannot delete location with existing stock movements.');
         }
 
         $location->delete();
 
-        return redirect()->route('admin.erp.core.locations.index')
+        return redirect()->route('admin.erp.master-data.locations.index')
             ->with('success', 'Location deleted successfully.');
     }
 

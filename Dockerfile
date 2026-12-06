@@ -16,6 +16,8 @@ RUN apk add --no-cache \
     unzip \
     oniguruma-dev \
     linux-headers \
+    imagemagick \
+    libheif \
     $PHPIZE_DEPS
 
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \

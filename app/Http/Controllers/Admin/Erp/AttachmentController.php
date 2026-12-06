@@ -36,14 +36,14 @@ class AttachmentController extends BaseController
         // Get distinct attachable types
         $attachableTypes = Attachment::distinct('attachable_type')->pluck('attachable_type');
 
-        return view('admin.erp.core.attachments.index', compact('attachments', 'companies', 'attachableTypes'));
+        return view('admin.erp.master-data.attachments.index', compact('attachments', 'companies', 'attachableTypes'));
     }
 
     public function create()
     {
         $companies = Company::where('is_active', true)->get(['_id', 'name']);
 
-        return view('admin.erp.core.attachments.create', compact('companies'));
+        return view('admin.erp.master-data.attachments.create', compact('companies'));
     }
 
     public function store(Request $request)
@@ -82,7 +82,7 @@ class AttachmentController extends BaseController
             $attachment = Attachment::create($validated);
             DB::commit();
 
-            return redirect()->route('admin.erp.core.attachments.show', $attachment)
+            return redirect()->route('admin.erp.master-data.attachments.show', $attachment)
                 ->with('success', 'Attachment uploaded successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
@@ -96,7 +96,7 @@ class AttachmentController extends BaseController
     {
         $attachment->load(['company', 'attachable', 'uploadedBy']);
 
-        return view('admin.erp.core.attachments.show', compact('attachment'));
+        return view('admin.erp.master-data.attachments.show', compact('attachment'));
     }
 
     public function download(Attachment $attachment)
@@ -118,7 +118,7 @@ class AttachmentController extends BaseController
             $attachment->delete();
             DB::commit();
 
-            return redirect()->route('admin.erp.core.attachments.index')
+            return redirect()->route('admin.erp.master-data.attachments.index')
                 ->with('success', 'Attachment deleted successfully.');
         } catch (\Exception $e) {
             DB::rollBack();

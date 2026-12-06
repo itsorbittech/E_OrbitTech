@@ -30,7 +30,7 @@
                         <td class="px-6 py-4">
                             @php
                                 $statusColors = [
-                                    'paid' => 'bg-[#1B7A43]/10 text-[#1B7A43]',
+                                    'paid' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]',
                                     'pending' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]',
                                     'unpaid' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]',
                                     'cancelled' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]',

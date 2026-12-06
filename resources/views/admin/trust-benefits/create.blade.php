@@ -19,7 +19,7 @@
     @csrf
 
     <div class="mb-6">
-        <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Icon <span class="text-red-500">*</span></label>
+        <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Icon <span class="text-[var(--color-red)]">*</span></label>
         <div class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-3">
             @foreach ($icons as $class => $label)
                 <label class="flex flex-col items-center gap-2 p-4 border rounded-lg cursor-pointer hover:bg-[var(--color-paper-dim)] transition {{ old('icon') === $class ? 'border-[var(--color-red)] bg-[var(--color-red)]/5' : '' }}">
@@ -33,21 +33,21 @@
     </div>
 
     <div class="mb-6">
-        <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Title <span class="text-red-500">*</span></label>
-        <input type="text" name="title" value="{{ old('title') }}" maxlength="255" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500" required>
+        <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Title <span class="text-[var(--color-red)]">*</span></label>
+        <input type="text" name="title" value="{{ old('title') }}" maxlength="255" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]" required>
         @error('title') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
     </div>
 
     <div class="mb-6">
         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Description</label>
-        <textarea name="description" rows="3" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">{{ old('description') }}</textarea>
+        <textarea name="description" rows="3" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">{{ old('description') }}</textarea>
         @error('description') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
         <p class="mt-1 text-xs text-[var(--color-steel)]">Optional short description displayed under the title.</p>
     </div>
 
     <div class="mb-6">
         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Sort Order</label>
-        <input type="number" name="sort_order" value="{{ old('sort_order', 0) }}" min="0" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+        <input type="number" name="sort_order" value="{{ old('sort_order', 0) }}" min="0" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
         @error('sort_order') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
         <p class="mt-1 text-xs text-[var(--color-steel)]">Lower numbers appear first.</p>
     </div>

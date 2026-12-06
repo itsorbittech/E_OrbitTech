@@ -21,7 +21,7 @@
 
     <div class="mb-6">
         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Default Tax Rate (%)</label>
-        <input type="number" name="default_tax_rate" value="{{ old('default_tax_rate', $settings['default_tax_rate'] ?? '') }}" step="0.01" min="0" max="100" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+        <input type="number" name="default_tax_rate" value="{{ old('default_tax_rate', $settings['default_tax_rate'] ?? '') }}" step="0.01" min="0" max="100" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
         @error('default_tax_rate') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
         <p class="mt-1 text-xs text-[var(--color-steel)]">Applied when no tax rule matches the customer's location. Set to 0 for no default tax.</p>
     </div>

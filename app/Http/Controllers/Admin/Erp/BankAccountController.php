@@ -40,7 +40,7 @@ class BankAccountController extends BaseController
         $accountTypes = ['current', 'savings', 'loan', 'credit_card', 'other'];
         $currencies = ['PKR', 'USD', 'EUR', 'GBP', 'SAR', 'AED'];
 
-        return view('admin.erp.core.bank-accounts.index', compact('bankAccounts', 'companies', 'accountTypes', 'currencies'));
+        return view('admin.erp.master-data.bank-accounts.index', compact('bankAccounts', 'companies', 'accountTypes', 'currencies'));
     }
 
     public function create()
@@ -55,7 +55,7 @@ class BankAccountController extends BaseController
             ->orderBy('code')
             ->get(['_id', 'code', 'name']);
 
-        return view('admin.erp.core.bank-accounts.create', compact('companies', 'accountTypes', 'currencies', 'glAccounts'));
+        return view('admin.erp.master-data.bank-accounts.create', compact('companies', 'accountTypes', 'currencies', 'glAccounts'));
     }
 
     public function store(Request $request)
@@ -95,7 +95,7 @@ class BankAccountController extends BaseController
             $bankAccount = BankAccount::create($validated);
             DB::commit();
 
-            return redirect()->route('admin.erp.core.bank-accounts.show', $bankAccount)
+            return redirect()->route('admin.erp.master-data.bank-accounts.show', $bankAccount)
                 ->with('success', 'Bank Account created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
@@ -107,7 +107,7 @@ class BankAccountController extends BaseController
     {
         $bankAccount->load(['company', 'glAccount', 'payments']);
 
-        return view('admin.erp.core.bank-accounts.show', compact('bankAccount'));
+        return view('admin.erp.master-data.bank-accounts.show', compact('bankAccount'));
     }
 
     public function edit(BankAccount $bankAccount)
@@ -122,7 +122,7 @@ class BankAccountController extends BaseController
             ->orderBy('code')
             ->get(['_id', 'code', 'name']);
 
-        return view('admin.erp.core.bank-accounts.edit', compact('bankAccount', 'companies', 'accountTypes', 'currencies', 'glAccounts'));
+        return view('admin.erp.master-data.bank-accounts.edit', compact('bankAccount', 'companies', 'accountTypes', 'currencies', 'glAccounts'));
     }
 
     public function update(Request $request, BankAccount $bankAccount)
@@ -161,7 +161,7 @@ class BankAccountController extends BaseController
             $bankAccount->update($validated);
             DB::commit();
 
-            return redirect()->route('admin.erp.core.bank-accounts.show', $bankAccount)
+            return redirect()->route('admin.erp.master-data.bank-accounts.show', $bankAccount)
                 ->with('success', 'Bank Account updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
@@ -177,7 +177,7 @@ class BankAccountController extends BaseController
 
         $bankAccount->delete();
 
-        return redirect()->route('admin.erp.core.bank-accounts.index')
+        return redirect()->route('admin.erp.master-data.bank-accounts.index')
             ->with('success', 'Bank Account deleted successfully.');
     }
 

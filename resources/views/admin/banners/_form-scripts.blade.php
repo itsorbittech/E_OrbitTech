@@ -1,22 +1,22 @@
 <script nonce="{{ $cspNonce }}">
 const BANNER_FIELDS = {
     homepage: {
-        title: true, subtitle: true, description: true, image: true, color: false, url: true, cta: true, cta2: true, url2: true,
+        title: true, subtitle: true, description: true, image: false, color: false, url: true, cta: true, cta2: true, url2: true,
         sort: true, schedule: true, titleRequired: true, imageRequired: true,
         hintTitle: 'Homepage Hero Banner',
-        hintDesc: 'Eyebrow, title, description and two CTA buttons with links, next to an image.',
+        hintDesc: 'Eyebrow, title, description and two CTA buttons with links, next to a multi-image carousel.',
     },
     promotional: {
-        title: true, subtitle: false, description: true, image: true, color: false, url: true, cta: true, cta2: false, url2: false,
+        title: true, subtitle: false, description: true, image: false, color: false, url: true, cta: true, cta2: false, url2: false,
         sort: true, schedule: true, titleRequired: true, imageRequired: true,
         hintTitle: 'Promotional Banner',
-        hintDesc: 'Mid-page banner with an image and text overlay between sections.',
+        hintDesc: 'Mid-page banner with multi-image carousel between sections.',
     },
     sale: {
-        title: true, subtitle: false, description: true, image: false, color: true, url: true, cta: true, cta2: false, url2: false,
+        title: true, subtitle: false, description: true, image: true, color: true, url: true, cta: true, cta2: false, url2: false,
         sort: true, schedule: true, titleRequired: true, imageRequired: false,
         hintTitle: 'Sale Banner',
-        hintDesc: 'Solid background colour with text overlay. No image is used.',
+        hintDesc: 'Solid background colour with text overlay. Single image optional.',
     },
     footer: {
         title: true, subtitle: true, description: true, image: true, color: false, url: true, cta: true, cta2: false, url2: false,
@@ -38,6 +38,10 @@ const colorHex = document.getElementById('color-hex');
 const colorPreview = document.getElementById('color-preview');
 const imageInput = document.getElementById('image-input');
 const imagePreview = document.getElementById('image-preview');
+const imagesList = document.getElementById('images-list');
+const imagesField = document.getElementById('field-images');
+const singleImageField = document.getElementById('field-image');
+const addImageBtn = document.getElementById('add-image-btn');
 
 const previewSurface = document.getElementById('live-preview-surface');
 const previewSubtitle = document.getElementById('live-preview-subtitle');
@@ -46,6 +50,7 @@ const previewDescription = document.getElementById('live-preview-description');
 const previewCtas = document.getElementById('live-preview-ctas');
 
 let selectedImageUrl = null;
+let imageCounter = 0;
 
 function toggleField(id, show) {
     const el = document.getElementById(id);
@@ -108,7 +113,8 @@ function applyPosition(position) {
     toggleField('field-title', config.title);
     toggleField('field-subtitle', config.subtitle);
     toggleField('field-description', config.description);
-    toggleField('field-image', config.image);
+    toggleField('field-images', position === 'homepage' || position === 'promotional');
+    toggleField('field-image', position === 'sale' || position === 'footer');
     toggleField('field-color', config.color);
     toggleField('field-url', config.url);
     toggleField('field-cta', config.cta);
@@ -160,6 +166,51 @@ colorHex.addEventListener('input', function () {
     renderPreview();
 });
 
+function previewNewImage(input, index) {
+    const file = input.files[0];
+    const preview = document.getElementById('new-image-preview-' + index);
+
+    if (!file) {
+        preview.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>';
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function (loadEvent) {
+        preview.innerHTML = '<img src="' + loadEvent.target.result + '" alt="Preview" class="w-16 h-12 object-cover rounded border hairline">';
+    };
+    reader.readAsDataURL(file);
+}
+
+function previewReplaceImage(input, index) {
+    const file = input.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function (loadEvent) {
+        const item = document.getElementById('image-item-' + index);
+        const img = item.querySelector('img');
+        img.src = loadEvent.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+function removeImage(index) {
+    const item = document.getElementById('image-item-' + index);
+    if (!item) return;
+    const hiddenInput = item.querySelector('input[type="hidden"][name^="existing_images"]');
+    const fileInput = item.querySelector('input[type="file"]');
+    if (hiddenInput) hiddenInput.disabled = true;
+    if (fileInput) fileInput.disabled = true;
+    item.classList.add('hidden');
+    item.style.display = 'none';
+}
+
+function replaceImage(index, btn) {
+    const fileInput = btn.closest('#image-item-' + index).querySelector('input[type="file"]');
+    if (fileInput) fileInput.click();
+}
+
 imageInput.addEventListener('change', function (event) {
     const file = event.target.files[0];
 
@@ -179,6 +230,49 @@ imageInput.addEventListener('change', function (event) {
     };
     reader.readAsDataURL(file);
 });
+
+addImageBtn.addEventListener('click', function () {
+    const count = imagesList.querySelectorAll('.group:not([style*="display: none"])').length;
+    if (count >= 5) return;
+
+    const idx = imageCounter++;
+    const div = document.createElement('div');
+    div.id = 'image-item-new-dyn-' + idx;
+    div.className = 'group relative flex items-center gap-3 px-3 py-2 bg-[var(--color-paper-dim)] border hairline rounded-lg border-dashed hover:border-[var(--color-line)] transition-colors';
+    div.innerHTML = '' +
+        '<input type="file" name="new_images[]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="w-full" onchange="previewDynImage(this, \'' + div.id + '\')">' +
+        '<div class="flex-1 min-w-0">' +
+        '<label class="block text-[10px] uppercase tracking-wider text-[var(--color-steel)] mb-1">Image ' + (idx + 1) + '</label>' +
+        '<input type="number" name="image_timedelay[]" value="5000" min="1000" max="300000" step="1000" class="w-24 border hairline rounded px-2 py-1.5 text-xs text-[var(--color-ink)] focus:ring-1 focus:ring-[var(--color-red)]" placeholder="5000ms">' +
+        '</div>' +
+        '<div class="w-16 h-12 rounded border hairline flex items-center justify-center text-[var(--color-steel)] text-xs overflow-hidden" id="preview-' + div.id + '">' +
+        '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>' +
+        '</div>' +
+        '<button type="button" class="text-[var(--color-red)] hover:text-[var(--color-red-dark)] transition-colors" onclick="removeDynImage(\'' + div.id + '\')" title="Remove image">×</button>' +
+        '</div>';
+    imagesList.insertBefore(div, addImageBtn);
+});
+
+function previewDynImage(input, divId) {
+    const file = input.files[0];
+    const preview = document.getElementById('preview-' + divId);
+
+    if (!file) {
+        preview.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>';
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function (loadEvent) {
+        preview.innerHTML = '<img src="' + loadEvent.target.result + '" alt="Preview" class="w-16 h-12 object-cover rounded border hairline">';
+    };
+    reader.readAsDataURL(file);
+}
+
+function removeDynImage(divId) {
+    const el = document.getElementById(divId);
+    if (el) el.remove();
+}
 
 applyPosition(currentPosition());
 </script>

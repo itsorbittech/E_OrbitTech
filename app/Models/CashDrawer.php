@@ -12,9 +12,14 @@ class CashDrawer extends PrefixedModel
 
     protected $fillable = [
         'pos_shift_id',
+        'name',
+        'code',
         'denomination',
         'count',
         'amount',
+        'description',
+        'is_active',
+        'current_balance',
     ];
 
     protected function casts(): array
@@ -22,6 +27,8 @@ class CashDrawer extends PrefixedModel
         return [
             'count' => 'integer',
             'amount' => 'decimal:4',
+            'current_balance' => 'decimal:4',
+            'is_active' => 'boolean',
         ];
     }
 

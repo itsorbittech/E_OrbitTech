@@ -20,10 +20,14 @@ class StoreBannerRequest extends FormRequest
             'url' => 'nullable|url|max:255',
             'url_2' => 'nullable|url|max:255',
             'sort_order' => 'nullable|integer|min:0',
+            'timedelay' => 'nullable|integer|min:1000|max:300000',
             'starts_at' => 'nullable|date',
             'ends_at' => 'nullable|date|after_or_equal:starts_at',
             'is_active' => 'boolean',
             'subtitle' => 'nullable|string|max:255',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+            'images' => 'nullable|array|max:5',
+            'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:4096',
         ];
 
         if ($position === 'sale') {
@@ -61,6 +65,9 @@ class StoreBannerRequest extends FormRequest
             $rules['description'] = 'nullable|string';
             $rules['cta_text'] = 'nullable|string|max:255';
             $rules['cta_text_2'] = 'nullable|string|max:255';
+            $rules['image'] = 'required_without:images|nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096';
+            $rules['images'] = 'required_without:image|nullable|array|max:5';
+            $rules['images.*'] = 'image|mimes:jpeg,png,jpg,gif,webp|max:4096';
         }
 
         return $rules;
@@ -71,6 +78,15 @@ class StoreBannerRequest extends FormRequest
         return [
             'title.required' => 'Banner title is required.',
             'image.required' => 'Banner image is required.',
+            'images.required_without' => 'At least one banner image is required.',
+            'images.array' => 'Images must be an array.',
+            'images.max' => 'You may upload up to 5 images.',
+            'images.*.image' => 'Each image must be a valid image file.',
+            'images.*.mimes' => 'Each image must be in JPEG, PNG, JPG, GIF, or WebP format.',
+            'images.*.max' => 'Each image must not exceed 4MB.',
+            'timedelay.integer' => 'Timedelay must be a whole number of milliseconds.',
+            'timedelay.min' => 'Timedelay must be at least 1000ms.',
+            'timedelay.max' => 'Timedelay must not exceed 300000ms (5 minutes).',
             'image.image' => 'Image must be a valid image file.',
             'image.mimes' => 'Image must be in JPEG, PNG, JPG, GIF, or WebP format.',
             'image.max' => 'Image must not exceed 4MB.',

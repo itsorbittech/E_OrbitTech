@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Admin\Erp;
 
 use App\Http\Controllers\Admin\BaseController;
-use App\Models\Supplier;
 use App\Models\Company;
+use App\Models\Supplier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -28,24 +28,19 @@ class SupplierController extends BaseController
         if ($request->filled('is_active')) {
             $query->where('is_active', $request->boolean('is_active'));
         }
-        if ($request->filled('supplier_type')) {
-            $query->where('supplier_type', $request->supplier_type);
-        }
 
         $suppliers = $query->paginate(25)->withQueryString();
         $companies = Company::where('is_active', true)->get(['_id', 'name']);
-        $types = ['manufacturer', 'distributor', 'wholesaler', 'service', 'other'];
 
-        return view('admin.erp.purchasing.suppliers.index', compact('suppliers', 'companies', 'types'));
+        return view('admin.erp.purchasing.suppliers.index', compact('suppliers', 'companies'));
     }
 
     public function create()
     {
         $companies = Company::where('is_active', true)->get(['_id', 'name']);
-        $types = ['manufacturer', 'distributor', 'wholesaler', 'service', 'other'];
         $paymentTerms = ['immediate', 'net_7', 'net_15', 'net_30', 'net_45', 'net_60', 'net_90'];
 
-        return view('admin.erp.purchasing.suppliers.create', compact('companies', 'types', 'paymentTerms'));
+        return view('admin.erp.purchasing.suppliers.create', compact('companies', 'paymentTerms'));
     }
 
     public function store(Request $request)
@@ -60,16 +55,17 @@ class SupplierController extends BaseController
             'address' => 'nullable|string|max:1000',
             'ntn' => 'nullable|string|max:50',
             'strn' => 'nullable|string|max:50',
-            'supplier_type' => 'required|in:manufacturer,distributor,wholesaler,service,other',
             'payment_terms' => 'nullable|string|max:50',
             'credit_limit' => 'nullable|numeric|min:0',
-            'currency' => 'required|string|size:3',
+            'currency' => 'nullable|string|size:3',
+            'bank_details' => 'nullable|string|max:1000',
             'is_active' => 'boolean',
-            'metadata' => 'nullable|json',
         ]);
 
-        $validated['outstanding_balance'] = 0;
         $validated['is_active'] = $validated['is_active'] ?? true;
+        $validated['bank_details'] = filled($validated['bank_details'] ?? null)
+            ? json_encode(['note' => $validated['bank_details']])
+            : null;
 
         DB::beginTransaction();
         try {
@@ -80,21 +76,25 @@ class SupplierController extends BaseController
                 ->with('success', 'Supplier created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to create Supplier: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to create Supplier.');
         }
     }
 
     public function show(Supplier $supplier)
     {
-        $supplier->load(['company', 'purchaseOrders', 'goodsReceipts', 'bills', 'payments']);
+        $supplier->load(['company', 'purchaseOrders', 'goodsReceipts', 'bills']);
+
+        $totalBills = $supplier->bills()->sum('total_amount');
+        $totalPaid = $supplier->bills()->sum('paid_amount');
 
         $stats = [
             'total_pos' => $supplier->purchaseOrders()->count(),
             'pending_pos' => $supplier->purchaseOrders()->whereIn('status', ['confirmed', 'partial_received'])->count(),
             'total_bills' => $supplier->bills()->count(),
             'pending_bills' => $supplier->bills()->whereIn('status', ['pending', 'approved', 'partially_paid', 'overdue'])->sum('total_amount'),
-            'total_paid' => $supplier->payments()->where('payment_type', 'payable')->where('status', 'completed')->sum('amount'),
-            'outstanding' => $supplier->outstanding_balance,
+            'total_paid' => $totalPaid,
+            'outstanding' => $totalBills - $totalPaid,
         ];
 
         return view('admin.erp.purchasing.suppliers.show', compact('supplier', 'stats'));
@@ -103,10 +103,9 @@ class SupplierController extends BaseController
     public function edit(Supplier $supplier)
     {
         $companies = Company::where('is_active', true)->get(['_id', 'name']);
-        $types = ['manufacturer', 'distributor', 'wholesaler', 'service', 'other'];
         $paymentTerms = ['immediate', 'net_7', 'net_15', 'net_30', 'net_45', 'net_60', 'net_90'];
 
-        return view('admin.erp.purchasing.suppliers.edit', compact('supplier', 'companies', 'types', 'paymentTerms'));
+        return view('admin.erp.purchasing.suppliers.edit', compact('supplier', 'companies', 'paymentTerms'));
     }
 
     public function update(Request $request, Supplier $supplier)
@@ -121,15 +120,17 @@ class SupplierController extends BaseController
             'address' => 'nullable|string|max:1000',
             'ntn' => 'nullable|string|max:50',
             'strn' => 'nullable|string|max:50',
-            'supplier_type' => 'required|in:manufacturer,distributor,wholesaler,service,other',
             'payment_terms' => 'nullable|string|max:50',
             'credit_limit' => 'nullable|numeric|min:0',
-            'currency' => 'required|string|size:3',
+            'currency' => 'nullable|string|size:3',
+            'bank_details' => 'nullable|string|max:1000',
             'is_active' => 'boolean',
-            'metadata' => 'nullable|json',
         ]);
 
         $validated['is_active'] = $validated['is_active'] ?? true;
+        $validated['bank_details'] = filled($validated['bank_details'] ?? null)
+            ? json_encode(['note' => $validated['bank_details']])
+            : null;
 
         DB::beginTransaction();
         try {
@@ -140,7 +141,8 @@ class SupplierController extends BaseController
                 ->with('success', 'Supplier updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to update Supplier: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to update Supplier.');
         }
     }
 
@@ -158,7 +160,7 @@ class SupplierController extends BaseController
 
     public function toggleStatus(Request $request, Supplier $supplier)
     {
-        $supplier->update(['is_active' => !$supplier->is_active]);
+        $supplier->update(['is_active' => ! $supplier->is_active]);
 
         return back()->with('success', 'Supplier status updated.');
     }

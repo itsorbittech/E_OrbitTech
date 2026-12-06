@@ -4,53 +4,49 @@ namespace App\Http\Controllers\Admin\Erp;
 
 use App\Http\Controllers\Admin\BaseController;
 use App\Models\CashDrawer;
-use App\Models\Location;
-use App\Models\Company;
+use App\Models\PosShift;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class CashDrawerController extends BaseController
 {
     public function index(Request $request)
     {
-        $query = CashDrawer::with(['location', 'company'])
-            ->orderBy('name');
+        $query = CashDrawer::with(['posShift'])
+            ->orderByDesc('created_at');
 
-        if ($request->filled('location_id')) {
-            $query->where('location_id', $request->location_id);
-        }
-        if ($request->filled('is_active')) {
-            $query->where('is_active', $request->boolean('is_active'));
+        if ($request->filled('pos_shift_id')) {
+            $query->where('pos_shift_id', $request->pos_shift_id);
         }
 
         $cashDrawers = $query->paginate(25)->withQueryString();
-        $locations = Location::where('is_active', true)->get(['_id', 'name', 'code']);
-        $companies = Company::where('is_active', true)->get(['_id', 'name']);
+        $posShifts = PosShift::orderByDesc('opened_at')->get(['_id', 'status', 'opened_at']);
 
-        return view('admin.erp.pos.cash-drawers.index', compact('cashDrawers', 'locations', 'companies'));
+        return view('admin.erp.pos.cash-drawers.index', compact('cashDrawers', 'posShifts'));
     }
 
     public function create()
     {
-        $locations = Location::where('is_active', true)->get(['_id', 'name', 'code']);
-        $companies = Company::where('is_active', true)->get(['_id', 'name']);
+        $shifts = PosShift::where('status', 'open')->get(['_id', 'status', 'opened_at']);
 
-        return view('admin.erp.pos.cash-drawers.create', compact('locations', 'companies'));
+        return view('admin.erp.pos.cash-drawers.create', compact('shifts'));
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'company_id' => 'required|exists:companies,_id',
-            'location_id' => 'required|exists:locations,_id',
-            'name' => 'required|string|max:100',
-            'code' => 'required|string|max:50|unique:cash_drawers,code',
+            'pos_shift_id' => 'required|exists:pos_shifts,_id',
+            'name' => 'nullable|string|max:100',
+            'code' => 'nullable|string|max:50|unique:cash_drawers,code',
+            'denomination' => 'nullable|string|max:50',
+            'count' => 'required|integer|min:0',
+            'amount' => 'required|numeric|min:0',
             'description' => 'nullable|string',
             'is_active' => 'boolean',
         ]);
 
         $validated['is_active'] = $validated['is_active'] ?? true;
-        $validated['current_balance'] = 0;
 
         DB::beginTransaction();
         try {
@@ -61,36 +57,34 @@ class CashDrawerController extends BaseController
                 ->with('success', 'Cash Drawer created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to create Cash Drawer: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to create Cash Drawer.');
         }
     }
 
     public function show(CashDrawer $cashDrawer)
     {
-        $cashDrawer->load(['location', 'company', 'shifts' => function ($q) {
-            $q->orderByDesc('opened_at')->limit(10);
-        }, 'transactions' => function ($q) {
-            $q->orderByDesc('transaction_date')->limit(20);
-        }]);
+        $cashDrawer->load(['posShift']);
 
         return view('admin.erp.pos.cash-drawers.show', compact('cashDrawer'));
     }
 
     public function edit(CashDrawer $cashDrawer)
     {
-        $locations = Location::where('is_active', true)->get(['_id', 'name', 'code']);
-        $companies = Company::where('is_active', true)->get(['_id', 'name']);
+        $shifts = PosShift::get(['_id', 'status', 'opened_at']);
 
-        return view('admin.erp.pos.cash-drawers.edit', compact('cashDrawer', 'locations', 'companies'));
+        return view('admin.erp.pos.cash-drawers.edit', compact('cashDrawer', 'shifts'));
     }
 
     public function update(Request $request, CashDrawer $cashDrawer)
     {
         $validated = $request->validate([
-            'company_id' => 'required|exists:companies,_id',
-            'location_id' => 'required|exists:locations,_id',
-            'name' => 'required|string|max:100',
-            'code' => 'required|string|max:50|unique:cash_drawers,code,' . $cashDrawer->_id . ',_id',
+            'pos_shift_id' => 'required|exists:pos_shifts,_id',
+            'name' => 'nullable|string|max:100',
+            'code' => ['nullable', 'string', 'max:50', Rule::unique('cash_drawers', 'code')->ignore($cashDrawer->_id, '_id')],
+            'denomination' => 'nullable|string|max:50',
+            'count' => 'required|integer|min:0',
+            'amount' => 'required|numeric|min:0',
             'description' => 'nullable|string',
             'is_active' => 'boolean',
         ]);
@@ -106,16 +100,13 @@ class CashDrawerController extends BaseController
                 ->with('success', 'Cash Drawer updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to update Cash Drawer: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to update Cash Drawer.');
         }
     }
 
     public function destroy(CashDrawer $cashDrawer)
     {
-        if ($cashDrawer->shifts()->exists() || $cashDrawer->transactions()->exists()) {
-            return back()->with('error', 'Cannot delete cash drawer with existing shifts or transactions.');
-        }
-
         $cashDrawer->delete();
 
         return redirect()->route('admin.erp.pos.cash-drawers.index')
@@ -124,9 +115,16 @@ class CashDrawerController extends BaseController
 
     public function toggleStatus(Request $request, CashDrawer $cashDrawer)
     {
-        $cashDrawer->update(['is_active' => !$cashDrawer->is_active]);
+        $cashDrawer->update(['is_active' => ! $cashDrawer->is_active]);
 
         return back()->with('success', 'Cash Drawer status updated.');
+    }
+
+    public function countForm(CashDrawer $cashDrawer)
+    {
+        $cashDrawer->load(['posShift']);
+
+        return view('admin.erp.pos.cash-drawers.count', compact('cashDrawer'));
     }
 
     public function count(Request $request, CashDrawer $cashDrawer)
@@ -139,12 +137,10 @@ class CashDrawerController extends BaseController
         $difference = $validated['counted_amount'] - $cashDrawer->current_balance;
 
         $cashDrawer->update([
-            'last_counted_amount' => $validated['counted_amount'],
-            'last_counted_at' => now(),
-            'last_counted_by' => auth()->id(),
-            'last_count_notes' => $validated['notes'],
+            'current_balance' => $validated['counted_amount'],
+            'description' => $validated['notes'] ?? $cashDrawer->description,
         ]);
 
-        return back()->with('success', "Cash counted. Difference: " . number_format($difference, 2));
+        return back()->with('success', 'Cash counted. Difference: '.number_format($difference, 2));
     }
 }

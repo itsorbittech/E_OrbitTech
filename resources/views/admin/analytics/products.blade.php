@@ -167,12 +167,12 @@
                                     <span class="w-1.5 h-1.5 rounded-full bg-[var(--color-red)]"></span>Out
                                 </span>
                             @elseif($stockState === 'low')
-                                <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full bg-[#F59E0B]/10 text-[#B45309]">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>{{ $stock }} low
+                                <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full bg-[var(--color-amber-light)]/10 text-[var(--color-amber)]">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-[var(--color-amber-light)]"></span>{{ $stock }} low
                                 </span>
                             @else
-                                <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full bg-[#1B7A43]/10 text-[#1B7A43]">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-[#1B7A43]"></span>{{ $stock }}
+                                <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full bg-[var(--color-sale)]/10 text-[var(--color-sale)]">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-[var(--color-sale)]"></span>{{ $stock }}
                                 </span>
                             @endif
                         </td>

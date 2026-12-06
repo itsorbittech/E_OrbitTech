@@ -2,8 +2,6 @@
 
 namespace App\Models;
 
-use App\Traits\PrefixedId;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -17,20 +15,18 @@ class Bill extends PrefixedModel
     protected $fillable = [
         'company_id',
         'bill_number',
-        'po_id',
-        'grn_id',
         'supplier_id',
+        'grn_id',
+        'currency',
+        'exchange_rate',
         'bill_date',
         'due_date',
         'status',
-        'currency',
-        'exchange_rate',
         'subtotal',
         'tax_amount',
         'discount_amount',
         'total_amount',
         'paid_amount',
-        'notes',
         'journal_entry_id',
     ];
 
@@ -53,14 +49,14 @@ class Bill extends PrefixedModel
         return $this->belongsTo(Company::class, 'company_id', '_id');
     }
 
-    public function purchaseOrder(): BelongsTo
-    {
-        return $this->belongsTo(PurchaseOrder::class, 'po_id', '_id');
-    }
-
     public function goodsReceipt(): BelongsTo
     {
         return $this->belongsTo(GoodsReceipt::class, 'grn_id', '_id');
+    }
+
+    public function getPurchaseOrderAttribute(): ?PurchaseOrder
+    {
+        return $this->goodsReceipt?->purchaseOrder;
     }
 
     public function supplier(): BelongsTo

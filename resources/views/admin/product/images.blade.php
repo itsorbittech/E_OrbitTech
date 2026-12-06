@@ -32,11 +32,11 @@
     @csrf
     <div class="flex items-center justify-between mb-4">
         <h2 class="font-semibold text-[var(--color-ink)]">Upload Images</h2>
-        <span class="text-xs text-[var(--color-steel)]">JPEG, PNG, JPG, GIF, WebP &middot; max 5 MB each</span>
+        <span class="text-xs text-[var(--color-steel)]">JPEG, PNG, JPG, GIF, WebP, HEIC, HEIF &middot; max 5 MB each</span>
     </div>
 
     <div id="upload-zone" class="border-2 border-dashed border-[var(--color-line)] rounded-lg p-8 text-center cursor-pointer hover:border-[var(--color-red)] transition relative">
-        <input type="file" name="images[]" multiple accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" id="file-input">
+        <input type="file" name="images[]" multiple accept="image/jpeg,image/png,image/jpg,image/gif,image/webp,image/heic,image/heif" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" id="file-input">
         <div id="upload-placeholder">
             <div class="w-12 h-12 mx-auto rounded-full bg-[var(--color-paper-dim)] flex items-center justify-center mb-3">
                 <i class="fa-solid fa-cloud-arrow-up text-lg text-[var(--color-steel)]"></i>
@@ -90,7 +90,7 @@
                         <form method="POST" action="{{ route('admin.products.images.toggle-public', [$product->getKey(), $img->getKey()]) }}" class="flex-1">
                             @csrf
                             @method('PATCH')
-                            <button type="submit" class="w-full text-xs px-2 py-1.5 rounded transition {{ $img->is_public ? 'bg-green-100 text-green-700 hover:bg-green-200' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink)] hover:bg-[var(--color-line)]' }}">
+                            <button type="submit" class="w-full text-xs px-2 py-1.5 rounded transition {{ $img->is_public ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)] hover:bg-[var(--color-sale)]/20' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink)] hover:bg-[var(--color-line)]' }}">
                                 {{ $img->is_public ? '<i class="fa-solid fa-eye mr-1"></i> Public' : '<i class="fa-solid fa-eye-slash mr-1"></i> Private' }}
                             </button>
                         </form>
@@ -306,7 +306,7 @@ document.addEventListener('DOMContentLoaded', function() {
             <div class="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] flex flex-col">
                 <div class="p-4 border-b flex items-center justify-between">
                     <h3 class="text-lg font-semibold">Crop Image</h3>
-                    <button type="button" data-crop-close class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+                    <button type="button" data-crop-close class="text-[var(--color-steel)] hover:text-[var(--color-ink)] text-2xl">&times;</button>
                 </div>
                 <div class="p-4 flex-1 overflow-auto flex flex-col">
                     <div class="relative" style="max-height: 60vh;">
@@ -314,16 +314,16 @@ document.addEventListener('DOMContentLoaded', function() {
                     </div>
                     <div class="mt-4 flex items-center justify-between gap-4">
                         <div class="flex items-center gap-2">
-                            <button type="button" id="crop-zoom-in" class="px-3 py-1 bg-gray-100 rounded hover:bg-gray-200 text-sm">Zoom In</button>
-                            <button type="button" id="crop-zoom-out" class="px-3 py-1 bg-gray-100 rounded hover:bg-gray-200 text-sm">Zoom Out</button>
-                            <button type="button" id="crop-rotate" class="px-3 py-1 bg-gray-100 rounded hover:bg-gray-200 text-sm">Rotate 90°</button>
-                            <button type="button" id="crop-flip-h" class="px-3 py-1 bg-gray-100 rounded hover:bg-gray-200 text-sm">Flip H</button>
-                            <button type="button" id="crop-flip-v" class="px-3 py-1 bg-gray-100 rounded hover:bg-gray-200 text-sm">Flip V</button>
-                            <button type="button" id="crop-reset" class="px-3 py-1 bg-gray-100 rounded hover:bg-gray-200 text-sm">Reset</button>
+                            <button type="button" id="crop-zoom-in" class="px-3 py-1 bg-[var(--color-paper-dim)] rounded hover:bg-[var(--color-line)] text-sm">Zoom In</button>
+                            <button type="button" id="crop-zoom-out" class="px-3 py-1 bg-[var(--color-paper-dim)] rounded hover:bg-[var(--color-line)] text-sm">Zoom Out</button>
+                            <button type="button" id="crop-rotate" class="px-3 py-1 bg-[var(--color-paper-dim)] rounded hover:bg-[var(--color-line)] text-sm">Rotate 90°</button>
+                            <button type="button" id="crop-flip-h" class="px-3 py-1 bg-[var(--color-paper-dim)] rounded hover:bg-[var(--color-line)] text-sm">Flip H</button>
+                            <button type="button" id="crop-flip-v" class="px-3 py-1 bg-[var(--color-paper-dim)] rounded hover:bg-[var(--color-line)] text-sm">Flip V</button>
+                            <button type="button" id="crop-reset" class="px-3 py-1 bg-[var(--color-paper-dim)] rounded hover:bg-[var(--color-line)] text-sm">Reset</button>
                         </div>
                         <div class="flex gap-2">
-                            <button type="button" data-crop-close class="px-4 py-2 bg-gray-100 text-gray-700 rounded hover:bg-gray-200">Cancel</button>
-                            <button type="button" id="crop-save" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">Save Crop</button>
+                            <button type="button" data-crop-close class="px-4 py-2 bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)] rounded hover:bg-[var(--color-line)]">Cancel</button>
+                            <button type="button" id="crop-save" class="px-4 py-2 bg-[var(--color-red)] text-white rounded hover:bg-[var(--color-red-dark)]">Save Crop</button>
                         </div>
                     </div>
                 </div>

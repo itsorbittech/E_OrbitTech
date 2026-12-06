@@ -33,6 +33,28 @@
                 <button id="sidebar-toggle" class="p-2 hover:bg-[var(--color-paper-dim)] rounded-lg lg:hidden">
                     <i class="fa-solid fa-bars text-xl text-[var(--color-ink)]"></i>
                 </button>
+                {{-- Global search / command palette --}}
+                <div class="flex-1 max-w-md mx-4 relative transition-all duration-200 focus-within:max-w-xl" id="admin-search-wrap">
+                    <div class="bg-[var(--color-paper)] border border-[var(--color-line)] rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--color-red)] focus-within:border-transparent shadow-sm">
+                        <div class="flex items-center gap-2 px-3.5 py-2">
+                            <i class="fa-solid fa-magnifying-glass text-[var(--color-steel)] text-sm"></i>
+                            <input id="admin-search-input" type="text" placeholder="Search pages, settings, modules..." class="flex-1 bg-transparent border-0 outline-none text-sm text-[var(--color-ink)] placeholder-[var(--color-steel)]">
+                            <kbd class="text-xs bg-[var(--color-paper-dim)] border border-[var(--color-line)] rounded-md px-1.5 py-0.5 text-[var(--color-steel)] font-sans">Ctrl K</kbd>
+                        </div>
+                        <div id="admin-search-dropdown" class="hidden absolute left-0 right-0 bg-[var(--color-paper)] border border-[var(--color-line)] border-t-0 rounded-b-xl shadow-2xl overflow-hidden z-50" style="top: calc(100% - 1px);">
+                            <div class="px-4 py-2 flex items-center justify-between">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-[var(--color-steel)]">Quick Navigation</span>
+                                <span id="admin-search-count" class="text-xs text-[var(--color-steel)]"></span>
+                            </div>
+                            <ul id="admin-search-results" class="max-h-80 overflow-y-auto py-1"></ul>
+                            <div class="px-4 py-2 border-t border-[var(--color-line)] text-xs text-[var(--color-steel)] flex items-center gap-4">
+                                <span class="flex items-center gap-1"><kbd class="bg-[var(--color-paper-dim)] border border-[var(--color-line)] rounded px-1.5 py-0.5">↑</kbd><kbd class="bg-[var(--color-paper-dim)] border border-[var(--color-line)] rounded px-1.5 py-0.5">↓</kbd> navigate</span>
+                                <span class="flex items-center gap-1"><kbd class="bg-[var(--color-paper-dim)] border border-[var(--color-line)] rounded px-1.5 py-0.5">Enter</kbd> open</span>
+                                <span class="flex items-center gap-1"><kbd class="bg-[var(--color-paper-dim)] border border-[var(--color-line)] rounded px-1.5 py-0.5">Esc</kbd> close</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div class="flex items-center gap-4 ml-auto">
                     {{-- Notifications --}}
                     <div class="relative" x-data="{ open: false }">
@@ -45,7 +67,7 @@
                                 <span class="absolute top-1 right-1 w-5 h-5 bg-[var(--color-red)] text-white text-xs rounded-full flex items-center justify-center">{{ $unreadCount }}</span>
                             @endif
                         </button>
-                        <div x-show="open" @click.away="open = false" x-transition class="absolute right-0 mt-2 w-80 bg-white rounded-lg border hairline py-1 z-50">
+                        <div x-show="open" x-cloak @click.away="open = false" x-transition class="absolute right-0 mt-2 w-80 bg-white rounded-lg border hairline py-1 z-50">
                             <div class="px-4 py-2 border-b hairline">
                                 <h4 class="font-display font-semibold text-sm text-[var(--color-ink)]">Notifications</h4>
                             </div>
@@ -99,7 +121,7 @@
                             <span class="hidden sm:block text-sm font-medium text-[var(--color-ink)]">{{ auth()->guard('admin')->user()?->name ?? 'Admin' }}</span>
                             <i class="fa-solid fa-chevron-down text-base text-[var(--color-steel)]"></i>
                         </button>
-                        <div x-show="open" @click.away="open = false" x-transition class="absolute right-0 mt-2 w-48 bg-white rounded-lg border hairline py-1 z-50">
+                        <div x-show="open" x-cloak @click.away="open = false" x-transition class="absolute right-0 mt-2 w-48 bg-white rounded-lg border hairline py-1 z-50">
                             <a href="{{ route('home') }}" class="block px-4 py-2 text-sm hover:bg-[var(--color-paper-dim)] text-[var(--color-ink)]" target="_blank">Goto Store</a>
                             <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2 text-sm hover:bg-[var(--color-paper-dim)] text-[var(--color-ink)]">Dashboard</a>
                             <a href="{{ route('admin.settings.index') }}" class="block px-4 py-2 text-sm hover:bg-[var(--color-paper-dim)] text-[var(--color-ink)]">Settings</a>
@@ -256,6 +278,86 @@
               sync();
           };
        </script>
-    @stack('scripts')
+    @php
+$__searchItems = [];
+$__routes = [
+ 'Dashboard' => ['admin.dashboard','General'],
+ 'Products' => ['admin.products.index','Catalog'],
+ 'Categories' => ['admin.categories.index','Catalog'],
+ 'Brands' => ['admin.brands.index','Catalog'],
+ 'Tags' => ['admin.tags.index','Catalog'],
+ 'Attributes' => ['admin.attributes.index','Catalog'],
+ 'Import / Export' => ['admin.import-export.index','Catalog'],
+ 'Orders' => ['admin.orders.index','Sales'],
+ 'Order Processor' => ['admin.order-processor.index','Sales'],
+ 'Quotes' => ['admin.erp.sales.quotes.index','Sales'],
+ 'Coupons' => ['admin.coupons.index','Sales'],
+ 'Returns' => ['admin.returns.index','Sales'],
+ 'Campaigns' => ['admin.campaigns.index','Sales'],
+ 'Flash Sales' => ['admin.flash-sales.index','Sales'],
+ 'POS' => ['admin.erp.pos.transactions.index','Sales'],
+ 'Stock' => ['admin.inventory.index','Inventory'],
+ 'Batches' => ['admin.erp.inventory.batches.index','Inventory'],
+ 'Stock Movements' => ['admin.erp.inventory.stock-movements.index','Inventory'],
+ 'Deliveries' => ['admin.erp.sales.delivery-notes.index','Inventory'],
+ 'Shipping' => ['admin.shipping.index','Inventory'],
+ 'Customers' => ['admin.customers.index','Customers'],
+ 'Enquiries' => ['admin.enquiries.index','Customers'],
+ 'Delete Approval' => ['admin.delete-approval','Customers'],
+ 'Reviews' => ['admin.reviews.index','Customers'],
+ 'Affiliates' => ['admin.affiliate.index','Customers'],
+ 'Chat Shop' => ['admin.chat-shop.index','Customers'],
+ 'Suppliers' => ['admin.erp.purchasing.suppliers.index','Purchasing'],
+ 'Supplier Orders (PO)' => ['admin.erp.purchasing.purchase-orders.index','Purchasing'],
+ 'Goods Received (GRN)' => ['admin.erp.purchasing.goods-receipts.index','Purchasing'],
+ 'Supplier Bills' => ['admin.erp.purchasing.bills.index','Purchasing'],
+ 'Customer Invoices' => ['admin.erp.sales.invoices.index','Finance'],
+ 'Payments' => ['admin.erp.master-data.payments.index','Finance'],
+ 'Bank Accounts' => ['admin.erp.master-data.bank-accounts.index','Finance'],
+ 'Tax' => ['admin.tax.index','Finance'],
+ 'Chart of Accounts' => ['admin.erp.accounting.accounts.index','Finance'],
+ 'Journal' => ['admin.erp.accounting.journal-entries.index','Finance'],
+ 'Trial Balance' => ['admin.erp.accounting.trial-balance.index','Finance'],
+ 'Credit Notes' => ['admin.erp.sales.credit-notes.index','Finance'],
+ 'Reports' => ['admin.reports.index','Reports'],
+ 'Analytics' => ['admin.analytics.overview','Reports'],
+ 'Pages' => ['admin.pages.index','Content'],
+ 'FAQs' => ['admin.faqs.index','Content'],
+ 'Banners' => ['admin.banners.index','Content'],
+ 'Blog Posts' => ['admin.blogs.index','Content'],
+ 'Popups' => ['admin.popups.index','Content'],
+ 'Payment Methods' => ['admin.payment-methods.index','Settings'],
+ 'Notifications' => ['admin.notifications.index','Settings'],
+ 'Admin Users' => ['admin.users.index','Settings'],
+ 'Roles & Permissions' => ['admin.roles.index','Settings'],
+ 'Audit Logs' => ['admin.audit-logs.index','Settings'],
+ 'API Management' => ['admin.api-management.definitions.index','Settings'],
+ 'Trust Benefits' => ['admin.trust-benefits.index','Settings'],
+ 'ERP Companies' => ['admin.erp.master-data.companies.index','Settings'],
+ 'Locations' => ['admin.erp.master-data.locations.index','Settings'],
+ 'Attachments' => ['admin.erp.master-data.attachments.index','Settings'],
+ 'Settings' => ['admin.settings.index','Settings'],
+ 'Order Settings' => ['admin.orders.settings','Settings'],
+ 'Shipping Settings' => ['admin.shipping.settings','Settings'],
+ 'Tax Settings' => ['admin.tax.settings','Settings'],
+ 'Returns Settings' => ['admin.returns.settings','Settings'],
+ 'Invoice Settings' => ['admin.invoices.settings','Settings'],
+ 'Cash Drawers' => ['admin.erp.pos.cash-drawers.index','POS'],
+ 'Data Export' => ['admin.data-export.index','Settings'],
+];
+foreach ($__routes as $__label => $__info) {
+    $__name = $__info[0];
+    $__group = $__info[1];
+    if (\Illuminate\Support\Facades\Route::has($__name)) {
+        $__searchItems[] = ['label' => $__label, 'url' => route($__name), 'group' => $__group];
+    }
+}
+@endphp
+<script nonce="{{ $cspNonce }}">
+window.adminSearchItems = @json($__searchItems);
+</script>
+
+
+@stack('scripts')
 </body>
 </html>

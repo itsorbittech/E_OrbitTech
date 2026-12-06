@@ -2,6 +2,8 @@
     $banner = $banner ?? null;
     $isEdit = $banner !== null;
     $imageValue = old('image', $banner?->image);
+    $existingImages = $isEdit ? (array) $banner->images : [];
+    $existingTimedelay = $isEdit ? $banner->timedelay : 5000;
 @endphp
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
@@ -48,7 +50,52 @@
                     @error('description') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                 </div>
 
-                <div id="field-image">
+                {{-- Multi-image upload (homepage / promotional) --}}
+                <div id="field-images">
+                    <div class="flex items-baseline justify-between mb-3">
+                        <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Banner Images <span class="image-required text-[var(--color-red)]">*</span></label>
+                        <span class="text-xs text-[var(--color-steel)] font-normal">Up to 5 images for hero carousel</span>
+                    </div>
+                    <div id="images-list" class="space-y-2">
+                        @foreach($existingImages as $idx => $imgPath)
+                            <div id="image-item-{{ $idx }}" class="group relative flex items-center gap-3 px-3 py-2 bg-[var(--color-paper-dim)] border hairline rounded-lg">
+                                <button type="button" class="text-[var(--color-red)] hover:text-[var(--color-red-dark)] transition-colors" onclick="removeImage({{ $idx }})" title="Remove image">×</button>
+                                <input type="hidden" name="existing_images[{{ $idx }}]" value="{{ $imgPath }}">
+                                <img src="{{ asset('storage/' . $imgPath) }}" alt="Banner image {{ $idx + 1 }}" class="w-16 h-12 object-cover rounded border hairline flex-shrink-0">
+                                <div class="flex-1 min-w-0">
+                                    <label class="block text-[10px] uppercase tracking-wider text-[var(--color-steel)] mb-1">Image {{ $idx + 1 }}</label>
+                                    <input type="number" name="image_timedelay[{{ $idx }}]" value="{{ old('image_timedelay.' . $idx, $existingTimedelay) }}" min="1000" max="300000" step="1000" class="w-24 border hairline rounded px-2 py-1.5 text-xs text-[var(--color-ink)] focus:ring-1 focus:ring-[var(--color-red)]" placeholder="5000ms">
+                                </div>
+                                <button type="button" class="text-xs bg-white border hairline rounded px-2 py-1 text-[var(--color-ink-soft)] hover:bg-[var(--color-line)] transition" onclick="replaceImage({{ $idx }}, this)">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                    Replace
+                                </button>
+                                <input type="file" name="new_images[{{ $idx }}]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="hidden" onchange="previewReplaceImage(this, {{ $idx }})">
+                            </div>
+                        @endforeach
+                        @for($i = count($existingImages); $i < 5; $i++)
+                            <div id="image-item-new-{{ $i }}" class="group relative flex items-center gap-3 px-3 py-2 bg-[var(--color-paper-dim)] border hairline rounded-lg border-dashed hover:border-[var(--color-line)] transition-colors">
+                                <input type="file" name="new_images[]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="w-full" onchange="previewNewImage(this, {{ $i }})">
+                                <div class="flex-1 min-w-0">
+                                    <label class="block text-[10px] uppercase tracking-wider text-[var(--color-steel)] mb-1">Image {{ $i + 1 }}</label>
+                                    <input type="number" name="image_timedelay[]" value="{{ old('image_timedelay.' . $i, $existingTimedelay) }}" min="1000" max="300000" step="1000" class="w-24 border hairline rounded px-2 py-1.5 text-xs text-[var(--color-ink)] focus:ring-1 focus:ring-[var(--color-red)]" placeholder="5000ms">
+                                </div>
+                                <div class="w-16 h-12 rounded border hairline flex items-center justify-center text-[var(--color-steel)] text-xs overflow-hidden" id="new-image-preview-{{ $i }}">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                </div>
+                            </div>
+                        @endfor
+                    </div>
+                    <button type="button" id="add-image-btn" class="w-full py-2 border border-[var(--color-line)] border-dashed rounded-lg text-xs text-[var(--color-ink-soft)] hover:bg-[var(--color-line)] transition flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"/></svg>
+                        Add another image
+                    </button>
+                    @error('images') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
+                    <p class="mt-1 text-xs text-[var(--color-steel)]">Upload up to 5 images. Set how long each image shows (milliseconds) in the hero carousel.</p>
+                </div>
+
+                {{-- Single image upload (footer / sale) --}}
+                <div id="field-image" class="hidden">
                     <label for="image-input" class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Image <span class="image-required text-[var(--color-red)]">*</span></label>
                     @if($isEdit && $banner->image)
                         <div class="mb-3">
@@ -75,7 +122,7 @@
 
                 <div id="field-url">
                     <label for="url-input" class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Link URL</label>
-                    <input type="url" id="url-input" name="url" value="{{ old('url', $banner?->url) }}" placeholder="https://example.com" class="w-full border hairline rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-[var(--color-red)] @error('url') border-[var(--color-red)] @enderror">
+                    <input type="url" id="url-input" name="url" value="{{ old('url', $banner->url ?? '') }}" placeholder="https://example.com" class="w-full border hairline rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-[var(--color-red)] @error('url') border-[var(--color-red)] @enderror">
                     @error('url') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                 </div>
 
@@ -91,7 +138,7 @@
 
                 <div id="field-url2" class="hidden">
                     <label for="url2-input" class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Second Button Link URL</label>
-                    <input type="url" id="url2-input" name="url_2" value="{{ old('url_2', $banner?->url_2) }}" placeholder="https://example.com" class="w-full border hairline rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-[var(--color-red)] @error('url_2') border-[var(--color-red)] @enderror">
+                    <input type="url" id="url2-input" name="url_2" value="{{ old('url_2', $banner->url_2 ?? '') }}" placeholder="https://example.com" class="w-full border hairline rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-[var(--color-red)] @error('url_2') border-[var(--color-red)] @enderror">
                     @error('url_2') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                 </div>
             </div>

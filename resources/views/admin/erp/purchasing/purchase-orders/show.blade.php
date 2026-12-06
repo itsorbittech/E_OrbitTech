@@ -1,24 +1,24 @@
-@extends('admin.layouts.app')
+@extends('layouts.admin')
 
 @section('title', $purchaseOrder->po_number)
 
 @section('content')
 <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
     <div>
-        <h1 class="text-2xl font-bold text-white">{{ $purchaseOrder->po_number }}</h1>
-        <p class="text-gray-400 mt-1">Purchase Order Details</p>
+        <h1 class="text-2xl font-bold text-[var(--color-ink)]">{{ $purchaseOrder->po_number }}</h1>
+        <p class="text-[var(--color-steel)] mt-1">Purchase Order Details</p>
     </div>
     <div class="flex items-center gap-2">
         @if(in_array($purchaseOrder->status, ['draft', 'sent']))
             <a href="{{ route('admin.erp.purchasing.purchase-orders.edit', $purchaseOrder) }}"
-               class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+               class="bg-[var(--color-paper-dim)] hover:bg-[var(--color-line)] text-[var(--color-ink)] px-4 py-2 rounded-lg font-medium transition-colors">
                 Edit
             </a>
         @endif
         @if($purchaseOrder->status === 'draft')
             <form method="POST" action="{{ route('admin.erp.purchasing.purchase-orders.send', $purchaseOrder) }}" class="inline">
                 @csrf
-                <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+                <button type="submit" class="bg-[var(--color-blue)] hover:bg-[var(--color-blue)] text-white px-4 py-2 rounded-lg font-medium transition-colors"
                         onclick="return confirm('Send this purchase order to supplier?')">
                     Send
                 </button>
@@ -27,7 +27,7 @@
         @if($purchaseOrder->status === 'draft')
             <form method="POST" action="{{ route('admin.erp.purchasing.purchase-orders.approve', $purchaseOrder) }}" class="inline">
                 @csrf
-                <button type="submit" class="bg-yellow-600 hover:bg-yellow-500 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+                <button type="submit" class="bg-[var(--color-amber)] hover:bg-[var(--color-amber)] text-white px-4 py-2 rounded-lg font-medium transition-colors"
                         onclick="return confirm('Approve this purchase order?')">
                     Approve
                 </button>
@@ -35,18 +35,18 @@
         @endif
         @if(in_array($purchaseOrder->status, ['confirmed', 'partial_received']))
             <a href="{{ route('admin.erp.purchasing.goods-receipts.create', ['po_id' => $purchaseOrder->_id]) }}"
-               class="bg-green-600 hover:bg-green-500 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+               class="bg-[var(--color-sale)] hover:bg-[var(--color-sale)] text-white px-4 py-2 rounded-lg font-medium transition-colors">
                 Create GRN
             </a>
         @endif
         @if(in_array($purchaseOrder->status, ['partial_received', 'received']))
             <a href="{{ route('admin.erp.purchasing.bills.create', ['po_id' => $purchaseOrder->_id]) }}"
-               class="bg-purple-600 hover:bg-purple-500 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+               class="bg-[var(--color-purple)] hover:bg-[var(--color-purple)] text-white px-4 py-2 rounded-lg font-medium transition-colors">
                 Create Bill
             </a>
         @endif
         <a href="{{ route('admin.erp.purchasing.purchase-orders.index') }}"
-           class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+           class="bg-[var(--color-paper-dim)] hover:bg-[var(--color-line)] text-[var(--color-ink)] px-4 py-2 rounded-lg font-medium transition-colors">
             Back to List
         </a>
     </div>
@@ -57,15 +57,15 @@
     <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium
         @php
             $colors = [
-                'draft' => 'bg-gray-700 text-gray-300',
-                'sent' => 'bg-blue-900/30 text-blue-300',
-                'confirmed' => 'bg-yellow-900/30 text-yellow-300',
-                'partial_received' => 'bg-orange-900/30 text-orange-300',
-                'received' => 'bg-green-900/30 text-green-300',
-                'cancelled' => 'bg-red-900/30 text-red-300',
+                'draft' => 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]',
+                'sent' => 'bg-[var(--color-blue)]/30 text-[var(--color-blue-light)]',
+                'confirmed' => 'bg-[var(--color-amber)]/30 text-[var(--color-amber-light)]',
+                'partial_received' => 'bg-[var(--color-red)]/30 text-[var(--color-red)]',
+                'received' => 'bg-[var(--color-sale)]/30 text-[var(--color-sale)]',
+                'cancelled' => 'bg-[var(--color-red)]/30 text-[var(--color-red)]',
             ];
         @endphp
-        {{ $colors[$purchaseOrder->status] ?? 'bg-gray-700 text-gray-300' }}">
+        {{ $colors[$purchaseOrder->status] ?? 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}">
         {{ ucfirst(str_replace('_', ' ', $purchaseOrder->status)) }}
     </span>
 </div>
@@ -74,119 +74,101 @@
     {{-- Main Info --}}
     <div class="lg:col-span-2 space-y-6">
         {{-- Header Details --}}
-        <div class="bg-[var(--color-ink)] rounded-xl border border-gray-800 p-6">
-            <h2 class="text-lg font-semibold text-white mb-4">Header Details</h2>
+        <div class="bg-white rounded-xl border border-[var(--color-line)] p-6">
+            <h2 class="text-lg font-semibold text-[var(--color-ink)] mb-4">Header Details</h2>
             <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                    <dt class="text-sm text-gray-400">PO Number</dt>
-                    <dd class="font-mono text-[var(--color-gold)] text-lg">{{ $purchaseOrder->po_number }}</dd>
+                    <dt class="text-sm text-[var(--color-steel)]">PO Number</dt>
+                    <dd class="font-mono text-[var(--color-ink)] text-lg">{{ $purchaseOrder->po_number }}</dd>
                 </div>
                 <div>
-                    <dt class="text-sm text-gray-400">Supplier</dt>
-                    <dd class="text-white">
-                        <a href="{{ route('admin.erp.purchasing.suppliers.show', $purchaseOrder->supplier) }}" class="hover:text-[var(--color-gold)]">
+                    <dt class="text-sm text-[var(--color-steel)]">Supplier</dt>
+                    <dd class="text-[var(--color-ink)]">
+                        <a href="{{ route('admin.erp.purchasing.suppliers.show', $purchaseOrder->supplier) }}" class="hover:text-[var(--color-ink)]">
                             {{ $purchaseOrder->supplier->name ?? 'N/A' }}
                         </a>
-                        <div class="text-sm text-gray-400">{{ $purchaseOrder->supplier->code }}</div>
+                        <div class="text-sm text-[var(--color-steel)]">{{ $purchaseOrder->supplier->code }}</div>
                     </dd>
                 </div>
                 <div>
-                    <dt class="text-sm text-gray-400">Location</dt>
-                    <dd class="text-white">{{ $purchaseOrder->location->name ?? 'N/A' }} ({{ $purchaseOrder->location->code ?? '' }})</dd>
+                    <dt class="text-sm text-[var(--color-steel)]">Company</dt>
+                    <dd class="text-[var(--color-ink)]">{{ $purchaseOrder->company->name ?? 'N/A' }}</dd>
                 </div>
                 <div>
-                    <dt class="text-sm text-gray-400">Company</dt>
-                    <dd class="text-white">{{ $purchaseOrder->company->name ?? 'N/A' }}</dd>
+                    <dt class="text-sm text-[var(--color-steel)]">Order Date</dt>
+                    <dd class="text-[var(--color-ink)]">{{ $purchaseOrder->order_date?->format('d/m/Y') }}</dd>
                 </div>
                 <div>
-                    <dt class="text-sm text-gray-400">Order Date</dt>
-                    <dd class="text-white">{{ $purchaseOrder->order_date?->format('d/m/Y') }}</dd>
+                    <dt class="text-sm text-[var(--color-steel)]">Expected Date</dt>
+                    <dd class="text-[var(--color-ink)]">{{ $purchaseOrder->expected_date?->format('d/m/Y') ?? '-' }}</dd>
                 </div>
                 <div>
-                    <dt class="text-sm text-gray-400">Required Date</dt>
-                    <dd class="text-white">{{ $purchaseOrder->required_date?->format('d/m/Y') ?? '-' }}</dd>
+                    <dt class="text-sm text-[var(--color-steel)]">Currency</dt>
+                    <dd class="text-[var(--color-ink)]">{{ $purchaseOrder->currency ?? '-' }}</dd>
                 </div>
                 <div>
-                    <dt class="text-sm text-gray-400">Currency</dt>
-                    <dd class="text-white">{{ $purchaseOrder->currency }}</dd>
-                </div>
-                <div>
-                    <dt class="text-sm text-gray-400">Exchange Rate</dt>
-                    <dd class="font-mono text-white">{{ number_format($purchaseOrder->exchange_rate, 6) }}</dd>
+                    <dt class="text-sm text-[var(--color-steel)]">Exchange Rate</dt>
+                    <dd class="font-mono text-[var(--color-ink)]">{{ number_format($purchaseOrder->exchange_rate ?? 1, 6) }}</dd>
                 </div>
                 <div class="md:col-span-2">
-                    <dt class="text-sm text-gray-400">Notes</dt>
-                    <dd class="text-white">{{ $purchaseOrder->notes ?? '-' }}</dd>
-                </div>
-                @if($purchaseOrder->approved_by)
-                <div>
-                    <dt class="text-sm text-gray-400">Approved By</dt>
-                    <dd class="text-white">{{ $purchaseOrder->approvedBy->name ?? 'N/A' }}</dd>
+                    <dt class="text-sm text-[var(--color-steel)]">Terms &amp; Conditions</dt>
+                    <dd class="text-[var(--color-ink)]">{{ json_decode($purchaseOrder->terms_conditions) ?? '-' }}</dd>
                 </div>
                 <div>
-                    <dt class="text-sm text-gray-400">Approved At</dt>
-                    <dd class="text-white">{{ $purchaseOrder->approved_at?->format('d/m/Y H:i') }}</dd>
-                </div>
-                @endif
-                <div>
-                    <dt class="text-sm text-gray-400">Created By</dt>
-                    <dd class="text-white">{{ $purchaseOrder->createdBy->name ?? 'N/A' }}</dd>
-                </div>
-                <div>
-                    <dt class="text-sm text-gray-400">Created At</dt>
-                    <dd class="text-white">{{ $purchaseOrder->created_at?->format('d/m/Y H:i') }}</dd>
+                    <dt class="text-sm text-[var(--color-steel)]">Created At</dt>
+                    <dd class="text-[var(--color-ink)]">{{ $purchaseOrder->created_at?->format('d/m/Y H:i') }}</dd>
                 </div>
             </dl>
         </div>
 
         {{-- Line Items --}}
-        <div class="bg-[var(--color-ink)] rounded-xl border border-gray-800 p-6">
-            <h2 class="text-lg font-semibold text-white mb-4">Line Items</h2>
+        <div class="bg-white rounded-xl border border-[var(--color-line)] p-6">
+            <h2 class="text-lg font-semibold text-[var(--color-ink)] mb-4">Line Items</h2>
             <div class="overflow-x-auto">
                 <table class="w-full">
-                    <thead class="bg-gray-900/50 border-b border-gray-800">
+                    <thead class="bg-[var(--color-paper-dim)] border-b border-[var(--color-line)]">
                         <tr>
-                            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">#</th>
-                            <th class="px-4 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Product</th>
-                            <th class="px-4 py-3 text-right text-xs font-semibold text-gray-400 uppercase tracking-wider">Qty</th>
-                            <th class="px-4 py-3 text-right text-xs font-semibold text-gray-400 uppercase tracking-wider">Unit Price</th>
-                            <th class="px-4 py-3 text-right text-xs font-semibold text-gray-400 uppercase tracking-wider">Disc %</th>
-                            <th class="px-4 py-3 text-right text-xs font-semibold text-gray-400 uppercase tracking-wider">Tax %</th>
-                            <th class="px-4 py-3 text-right text-xs font-semibold text-gray-400 uppercase tracking-wider">Line Total</th>
+                            <th class="px-4 py-3 text-left text-xs font-semibold text-[var(--color-steel)] uppercase tracking-wider">#</th>
+                            <th class="px-4 py-3 text-left text-xs font-semibold text-[var(--color-steel)] uppercase tracking-wider">Product</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold text-[var(--color-steel)] uppercase tracking-wider">Qty</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold text-[var(--color-steel)] uppercase tracking-wider">Unit Price</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold text-[var(--color-steel)] uppercase tracking-wider">Disc %</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold text-[var(--color-steel)] uppercase tracking-wider">Tax %</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold text-[var(--color-steel)] uppercase tracking-wider">Line Total</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-800">
-                        @foreach($purchaseOrder->lines as $line)
+                    <tbody class="divide-y divide-[var(--color-line)]">
+                        @foreach($purchaseOrder->lines as $i => $line)
                             <tr>
-                                <td class="px-4 py-3 text-gray-400">{{ $line->sequence }}</td>
+                                <td class="px-4 py-3 text-[var(--color-steel)]">{{ $i + 1 }}</td>
                                 <td class="px-4 py-3">
-                                    <div class="font-medium text-white">{{ $line->product->name ?? 'N/A' }}</div>
-                                    <div class="text-sm text-gray-400">{{ $line->product->sku ?? '' }}</div>
+                                    <div class="font-medium text-[var(--color-ink)]">{{ $line->product->name ?? 'N/A' }}</div>
+                                    <div class="text-sm text-[var(--color-steel)]">{{ $line->product->sku ?? '' }}</div>
                                 </td>
-                                <td class="px-4 py-3 font-mono text-white text-right">{{ number_format($line->quantity, 2) }}</td>
-                                <td class="px-4 py-3 font-mono text-white text-right">{{ $purchaseOrder->currency }} {{ number_format($line->unit_price, 2) }}</td>
-                                <td class="px-4 py-3 font-mono text-white text-right">{{ number_format($line->discount_percent, 2) }}%</td>
-                                <td class="px-4 py-3 font-mono text-white text-right">{{ number_format($line->tax_percent, 2) }}%</td>
-                                <td class="px-4 py-3 font-mono text-white text-right font-medium">{{ $purchaseOrder->currency }} {{ number_format($line->line_total, 2) }}</td>
+                                <td class="px-4 py-3 font-mono text-[var(--color-ink)] text-right">{{ number_format($line->qty_ordered, 2) }}</td>
+                                <td class="px-4 py-3 font-mono text-[var(--color-ink)] text-right">{{ $purchaseOrder->currency ?? '' }} {{ number_format($line->unit_price, 2) }}</td>
+                                <td class="px-4 py-3 font-mono text-[var(--color-ink)] text-right">{{ number_format($line->discount_percent, 2) }}%</td>
+                                <td class="px-4 py-3 font-mono text-[var(--color-ink)] text-right">{{ number_format($line->tax_rate * 100, 2) }}%</td>
+                                <td class="px-4 py-3 font-mono text-[var(--color-ink)] text-right font-medium">{{ $purchaseOrder->currency ?? '' }} {{ number_format($line->line_total, 2) }}</td>
                             </tr>
                         @endforeach
                     </tbody>
-                    <tfoot class="bg-gray-900/50 border-t border-gray-800">
+                    <tfoot class="bg-[var(--color-paper-dim)] border-t border-[var(--color-line)]">
                         <tr>
-                            <td colspan="6" class="px-4 py-3 text-right font-semibold text-white">Subtotal</td>
-                            <td class="px-4 py-3 font-mono text-white text-right">{{ $purchaseOrder->currency }} {{ number_format($purchaseOrder->subtotal, 2) }}</td>
+                            <td colspan="6" class="px-4 py-3 text-right font-semibold text-[var(--color-ink)]">Subtotal</td>
+                            <td class="px-4 py-3 font-mono text-[var(--color-ink)] text-right">{{ $purchaseOrder->currency }} {{ number_format($purchaseOrder->subtotal, 2) }}</td>
                         </tr>
                         <tr>
-                            <td colspan="6" class="px-4 py-3 text-right font-semibold text-white">Discount</td>
-                            <td class="px-4 py-3 font-mono text-white text-right">- {{ $purchaseOrder->currency }} {{ number_format($purchaseOrder->discount_amount, 2) }}</td>
+                            <td colspan="6" class="px-4 py-3 text-right font-semibold text-[var(--color-ink)]">Discount</td>
+                            <td class="px-4 py-3 font-mono text-[var(--color-ink)] text-right">- {{ $purchaseOrder->currency }} {{ number_format($purchaseOrder->discount_amount, 2) }}</td>
                         </tr>
                         <tr>
-                            <td colspan="6" class="px-4 py-3 text-right font-semibold text-white">Tax</td>
-                            <td class="px-4 py-3 font-mono text-white text-right">{{ $purchaseOrder->currency }} {{ number_format($purchaseOrder->tax_amount, 2) }}</td>
+                            <td colspan="6" class="px-4 py-3 text-right font-semibold text-[var(--color-ink)]">Tax</td>
+                            <td class="px-4 py-3 font-mono text-[var(--color-ink)] text-right">{{ $purchaseOrder->currency }} {{ number_format($purchaseOrder->tax_amount, 2) }}</td>
                         </tr>
                         <tr class="text-lg">
-                            <td colspan="6" class="px-4 py-3 text-right font-bold text-white">Total</td>
-                            <td class="px-4 py-3 font-mono text-[var(--color-gold)] text-right font-bold">{{ $purchaseOrder->currency }} {{ number_format($purchaseOrder->total_amount, 2) }}</td>
+                            <td colspan="6" class="px-4 py-3 text-right font-bold text-[var(--color-ink)]">Total</td>
+                            <td class="px-4 py-3 font-mono text-[var(--color-ink)] text-right font-bold">{{ $purchaseOrder->currency }} {{ number_format($purchaseOrder->total_amount, 2) }}</td>
                         </tr>
                     </tfoot>
                 </table>
@@ -195,19 +177,19 @@
 
         {{-- Related Documents --}}
         @if($purchaseOrder->goodsReceipts->count() > 0 || $purchaseOrder->bills->count() > 0)
-            <div class="bg-[var(--color-ink)] rounded-xl border border-gray-800 p-6">
-                <h2 class="text-lg font-semibold text-white mb-4">Related Documents</h2>
+            <div class="bg-white rounded-xl border border-[var(--color-line)] p-6">
+                <h2 class="text-lg font-semibold text-[var(--color-ink)] mb-4">Related Documents</h2>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     @if($purchaseOrder->goodsReceipts->count() > 0)
                         <div>
-                            <h3 class="font-medium text-white mb-3">Goods Receipts ({{ $purchaseOrder->goodsReceipts->count() }})</h3>
+                            <h3 class="font-medium text-[var(--color-ink)] mb-3">Goods Receipts ({{ $purchaseOrder->goodsReceipts->count() }})</h3>
                             <ul class="space-y-2">
                                 @foreach($purchaseOrder->goodsReceipts as $grn)
-                                    <li class="flex items-center justify-between p-3 bg-gray-900/50 rounded-lg">
-                                        <a href="{{ route('admin.erp.purchasing.goods-receipts.show', $grn) }}" class="text-[var(--color-gold)] hover:underline">
+                                    <li class="flex items-center justify-between p-3 bg-[var(--color-paper-dim)] rounded-lg">
+                                        <a href="{{ route('admin.erp.purchasing.goods-receipts.show', $grn) }}" class="text-[var(--color-ink)] hover:underline">
                                             {{ $grn->grn_number }}
                                         </a>
-                                        <span class="text-sm text-gray-400">{{ $grn->receipt_date?->format('d/m/Y') }}</span>
+                                        <span class="text-sm text-[var(--color-steel)]">{{ $grn->received_date?->format('d/m/Y') }}</span>
                                     </li>
                                 @endforeach
                             </ul>
@@ -215,14 +197,14 @@
                     @endif
                     @if($purchaseOrder->bills->count() > 0)
                         <div>
-                            <h3 class="font-medium text-white mb-3">Bills ({{ $purchaseOrder->bills->count() }})</h3>
+                            <h3 class="font-medium text-[var(--color-ink)] mb-3">Bills ({{ $purchaseOrder->bills->count() }})</h3>
                             <ul class="space-y-2">
                                 @foreach($purchaseOrder->bills as $bill)
-                                    <li class="flex items-center justify-between p-3 bg-gray-900/50 rounded-lg">
-                                        <a href="{{ route('admin.erp.purchasing.bills.show', $bill) }}" class="text-[var(--color-gold)] hover:underline">
+                                    <li class="flex items-center justify-between p-3 bg-[var(--color-paper-dim)] rounded-lg">
+                                        <a href="{{ route('admin.erp.purchasing.bills.show', $bill) }}" class="text-[var(--color-ink)] hover:underline">
                                             {{ $bill->bill_number }}
                                         </a>
-                                        <span class="text-sm text-gray-400">{{ $bill->bill_date?->format('d/m/Y') }}</span>
+                                        <span class="text-sm text-[var(--color-steel)]">{{ $bill->bill_date?->format('d/m/Y') }}</span>
                                     </li>
                                 @endforeach
                             </ul>
@@ -236,50 +218,50 @@
     {{-- Sidebar --}}
     <div class="space-y-6">
         {{-- Totals Card --}}
-        <div class="bg-[var(--color-ink)] rounded-xl border border-gray-800 p-6">
-            <h3 class="font-semibold text-white mb-4">Totals</h3>
+        <div class="bg-white rounded-xl border border-[var(--color-line)] p-6">
+            <h3 class="font-semibold text-[var(--color-ink)] mb-4">Totals</h3>
             <dl class="space-y-3">
                 <div class="flex justify-between">
-                    <dt class="text-gray-400">Subtotal</dt>
-                    <dd class="font-mono text-white">{{ $purchaseOrder->currency }} {{ number_format($purchaseOrder->subtotal, 2) }}</dd>
+                    <dt class="text-[var(--color-steel)]">Subtotal</dt>
+                    <dd class="font-mono text-[var(--color-ink)]">{{ $purchaseOrder->currency }} {{ number_format($purchaseOrder->subtotal, 2) }}</dd>
                 </div>
                 <div class="flex justify-between">
-                    <dt class="text-gray-400">Discount</dt>
-                    <dd class="font-mono text-white">- {{ $purchaseOrder->currency }} {{ number_format($purchaseOrder->discount_amount, 2) }}</dd>
+                    <dt class="text-[var(--color-steel)]">Discount</dt>
+                    <dd class="font-mono text-[var(--color-ink)]">- {{ $purchaseOrder->currency }} {{ number_format($purchaseOrder->discount_amount, 2) }}</dd>
                 </div>
                 <div class="flex justify-between">
-                    <dt class="text-gray-400">Tax</dt>
-                    <dd class="font-mono text-white">{{ $purchaseOrder->currency }} {{ number_format($purchaseOrder->tax_amount, 2) }}</dd>
+                    <dt class="text-[var(--color-steel)]">Tax</dt>
+                    <dd class="font-mono text-[var(--color-ink)]">{{ $purchaseOrder->currency }} {{ number_format($purchaseOrder->tax_amount, 2) }}</dd>
                 </div>
-                <div class="flex justify-between border-t border-gray-800 pt-3">
-                    <dt class="font-semibold text-white">Total</dt>
-                    <dd class="font-mono text-[var(--color-gold)] font-semibold">{{ $purchaseOrder->currency }} {{ number_format($purchaseOrder->total_amount, 2) }}</dd>
+                <div class="flex justify-between border-t border-[var(--color-line)] pt-3">
+                    <dt class="font-semibold text-[var(--color-ink)]">Total</dt>
+                    <dd class="font-mono text-[var(--color-ink)] font-semibold">{{ $purchaseOrder->currency }} {{ number_format($purchaseOrder->total_amount, 2) }}</dd>
                 </div>
             </dl>
         </div>
 
         {{-- Quick Actions --}}
-        <div class="bg-[var(--color-ink)] rounded-xl border border-gray-800 p-6">
-            <h3 class="font-semibold text-white mb-4">Quick Actions</h3>
+        <div class="bg-white rounded-xl border border-[var(--color-line)] p-6">
+            <h3 class="font-semibold text-[var(--color-ink)] mb-4">Quick Actions</h3>
             <div class="space-y-2">
                 @if($purchaseOrder->status === 'draft')
                     <form method="POST" action="{{ route('admin.erp.purchasing.purchase-orders.send', $purchaseOrder) }}" class="inline">
                         @csrf
-                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg font-medium transition-colors text-left"
+                        <button type="submit" class="w-full bg-[var(--color-blue)] hover:bg-[var(--color-blue)] text-white px-4 py-2 rounded-lg font-medium transition-colors text-left"
                                 onclick="return confirm('Send this purchase order to supplier?')">
                             Send to Supplier
                         </button>
                     </form>
                     <form method="POST" action="{{ route('admin.erp.purchasing.purchase-orders.approve', $purchaseOrder) }}" class="inline">
                         @csrf
-                        <button type="submit" class="w-full bg-yellow-600 hover:bg-yellow-500 text-white px-4 py-2 rounded-lg font-medium transition-colors text-left"
+                        <button type="submit" class="w-full bg-[var(--color-amber)] hover:bg-[var(--color-amber)] text-white px-4 py-2 rounded-lg font-medium transition-colors text-left"
                                 onclick="return confirm('Approve this purchase order?')">
                             Approve
                         </button>
                     </form>
                     <form method="POST" action="{{ route('admin.erp.purchasing.purchase-orders.cancel', $purchaseOrder) }}" class="inline">
                         @csrf
-                        <button type="submit" class="w-full bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-lg font-medium transition-colors text-left"
+                        <button type="submit" class="w-full bg-[var(--color-red)] hover:bg-[var(--color-red)] text-white px-4 py-2 rounded-lg font-medium transition-colors text-left"
                                 onclick="return confirm('Cancel this purchase order?')">
                             Cancel
                         </button>
@@ -287,13 +269,13 @@
                 @endif
                 @if(in_array($purchaseOrder->status, ['confirmed', 'partial_received']))
                     <a href="{{ route('admin.erp.purchasing.goods-receipts.create', ['po_id' => $purchaseOrder->_id]) }}"
-                       class="w-full bg-green-600 hover:bg-green-500 text-white px-4 py-2 rounded-lg font-medium transition-colors text-center block">
+                       class="w-full bg-[var(--color-sale)] hover:bg-[var(--color-sale)] text-white px-4 py-2 rounded-lg font-medium transition-colors text-center block">
                         Create Goods Receipt
                     </a>
                 @endif
                 @if(in_array($purchaseOrder->status, ['partial_received', 'received']))
                     <a href="{{ route('admin.erp.purchasing.bills.create', ['po_id' => $purchaseOrder->_id]) }}"
-                       class="w-full bg-purple-600 hover:bg-purple-500 text-white px-4 py-2 rounded-lg font-medium transition-colors text-center block">
+                       class="w-full bg-[var(--color-purple)] hover:bg-[var(--color-purple)] text-white px-4 py-2 rounded-lg font-medium transition-colors text-center block">
                         Create Bill
                     </a>
                 @endif

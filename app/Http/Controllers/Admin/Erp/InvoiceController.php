@@ -6,20 +6,20 @@ use App\Http\Controllers\Admin\BaseController;
 use App\Models\Invoice;
 use App\Models\InvoiceLine;
 use App\Models\Order;
-use App\Models\DeliveryNote;
 use App\Models\Customer;
 use App\Models\Company;
-use App\Models\Account;
 use App\Models\PaymentMethod;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
 
 class InvoiceController extends BaseController
 {
+    protected const STATUSES = ['draft', 'sent', 'paid', 'partially_paid', 'overdue', 'cancelled', 'refunded'];
+
     public function index(Request $request)
     {
-        $query = Invoice::with(['customer', 'order', 'company', 'createdBy'])
+        $query = Invoice::with(['customer', 'order'])
             ->orderByDesc('created_at');
 
         if ($request->filled('customer_id')) {
@@ -29,73 +29,50 @@ class InvoiceController extends BaseController
             $query->where('status', $request->status);
         }
         if ($request->filled('date_from')) {
-            $query->whereDate('invoice_date', '>=', $request->date_from);
+            $query->whereDate('issued_at', '>=', $request->date_from);
         }
         if ($request->filled('date_to')) {
-            $query->whereDate('invoice_date', '<=', $request->date_to);
+            $query->whereDate('issued_at', '<=', $request->date_to);
         }
 
         $invoices = $query->paginate(25)->withQueryString();
         $customers = Customer::where('is_active', true)->get(['_id', 'name', 'email']);
-        $statuses = ['draft', 'sent', 'paid', 'partially_paid', 'overdue', 'cancelled', 'refunded'];
+        $statuses = self::STATUSES;
 
         return view('admin.erp.sales.invoices.index', compact('invoices', 'customers', 'statuses'));
     }
 
-    public function create(Request $request)
+    public function create()
     {
-        $orderId = $request->get('order_id');
-        $dnId = $request->get('dn_id');
-
         $orders = Order::with('customer')
-            ->where('order_type', 'sales')
             ->whereIn('status', ['shipped', 'delivered'])
             ->get(['_id', 'order_number', 'customer_id']);
-
-        if ($orderId) {
-            $orders = $orders->where('_id', $orderId);
-        }
-
-        $deliveryNotes = DeliveryNote::with('order.customer')
-            ->where('status', 'delivered')
-            ->get(['_id', 'dn_number', 'order_id']);
-
-        if ($dnId) {
-            $deliveryNotes = $deliveryNotes->where('_id', $dnId);
-        }
-
         $customers = Customer::where('is_active', true)->get(['_id', 'name', 'email']);
-        $companies = Company::where('is_active', true)->get(['_id', 'name']);
-        $accounts = Account::where('company_id', auth()->user()->company_id ?? Company::first()->_id)
-            ->where('is_active', true)
-            ->where('is_control', false)
-            ->get(['_id', 'code', 'name', 'type']);
         $paymentMethods = PaymentMethod::where('is_active', true)->get(['_id', 'name', 'code']);
+        $products = Product::query()->orderBy('name')->get(['_id', 'name', 'sku']);
 
-        return view('admin.erp.sales.invoices.create', compact('orders', 'deliveryNotes', 'customers', 'companies', 'accounts', 'paymentMethods', 'orderId', 'dnId'));
+        return view('admin.erp.sales.invoices.create', compact('orders', 'customers', 'paymentMethods', 'products'));
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'company_id' => 'required|exists:companies,_id',
+            'invoice_number' => 'required|string|max:50|unique:invoices,invoice_number',
             'customer_id' => 'required|exists:customers,_id',
             'order_id' => 'nullable|exists:orders,_id',
-            'dn_id' => 'nullable|exists:delivery_notes,_id',
-            'invoice_number' => 'required|string|max:50|unique:invoices,invoice_number',
-            'invoice_date' => 'required|date',
-            'due_date' => 'nullable|date|after_or_equal:invoice_date',
-            'status' => 'required|in:draft,sent,paid,partially_paid,overdue,cancelled,refunded',
-            'currency' => 'required|string|size:3',
-            'exchange_rate' => 'required|numeric|min:0.000001',
-            'notes' => 'nullable|string',
+            'issued_at' => 'required|date',
+            'due_at' => 'nullable|date|after_or_equal:issued_at',
+            'status' => 'required|in:' . implode(',', self::STATUSES),
+            'payment_method' => 'nullable|string|max:50',
+            'payment_status' => 'nullable|in:pending,paid,failed,refunded',
+            'shipping_cost' => 'nullable|numeric|min:0',
+            'additional_charges' => 'nullable|numeric|min:0',
             'lines' => 'required|array|min:1',
-            'lines.*.description' => 'required|string|max:255',
+            'lines.*.product_id' => 'required|exists:products,_id',
             'lines.*.quantity' => 'required|numeric|min:0.01',
             'lines.*.unit_price' => 'required|numeric|min:0',
             'lines.*.discount_percent' => 'nullable|numeric|min:0|max:100',
             'lines.*.tax_percent' => 'nullable|numeric|min:0|max:100',
-            'lines.*.account_id' => 'nullable|exists:accounts,_id',
         ]);
 
         DB::beginTransaction();
@@ -103,51 +80,19 @@ class InvoiceController extends BaseController
             $linesData = $validated['lines'];
             unset($validated['lines']);
 
-            $subtotal = 0;
-            $taxAmount = 0;
-            $discountAmount = 0;
+            $totals = $this->calculateTotals($linesData);
+            $grandTotal = $totals['subtotal'] - $totals['discount'] + $totals['tax']
+                + ($validated['shipping_cost'] ?? 0) + ($validated['additional_charges'] ?? 0);
 
-            foreach ($linesData as $line) {
-                $lineSubtotal = $line['quantity'] * $line['unit_price'];
-                $lineDiscount = $lineSubtotal * ($line['discount_percent'] ?? 0) / 100;
-                $lineTaxable = $lineSubtotal - $lineDiscount;
-                $lineTax = $lineTaxable * ($line['tax_percent'] ?? 0) / 100;
-
-                $subtotal += $lineSubtotal;
-                $discountAmount += $lineDiscount;
-                $taxAmount += $lineTax;
-            }
-
-            $validated['subtotal'] = $subtotal;
-            $validated['tax_amount'] = $taxAmount;
-            $validated['discount_amount'] = $discountAmount;
-            $validated['total_amount'] = $subtotal - $discountAmount + $taxAmount;
-            $validated['paid_amount'] = 0;
-            $validated['balance_amount'] = $subtotal - $discountAmount + $taxAmount;
-            $validated['created_by'] = auth()->id();
+            $validated['subtotal'] = $totals['subtotal'];
+            $validated['discount'] = $totals['discount'];
+            $validated['tax'] = $totals['tax'];
+            $validated['grand_total'] = $grandTotal;
+            $validated['balance_amount'] = $grandTotal;
+            $validated['payment_status'] = $validated['payment_status'] ?? 'pending';
 
             $invoice = Invoice::create($validated);
-
-            foreach ($linesData as $index => $line) {
-                $lineSubtotal = $line['quantity'] * $line['unit_price'];
-                $lineDiscount = $lineSubtotal * ($line['discount_percent'] ?? 0) / 100;
-                $lineTaxable = $lineSubtotal - $lineDiscount;
-                $lineTax = $lineTaxable * ($line['tax_percent'] ?? 0) / 100;
-
-                InvoiceLine::create([
-                    'invoice_id' => $invoice->_id,
-                    'sequence' => $index + 1,
-                    'description' => $line['description'],
-                    'quantity' => $line['quantity'],
-                    'unit_price' => $line['unit_price'],
-                    'discount_percent' => $line['discount_percent'] ?? 0,
-                    'discount_amount' => $lineDiscount,
-                    'tax_percent' => $line['tax_percent'] ?? 0,
-                    'tax_amount' => $lineTax,
-                    'line_total' => $lineTaxable + $lineTax,
-                    'account_id' => $line['account_id'] ?? null,
-                ]);
-            }
+            $this->createLines($invoice, $linesData);
 
             DB::commit();
 
@@ -155,68 +100,59 @@ class InvoiceController extends BaseController
                 ->with('success', 'Invoice created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to create Invoice: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to create Invoice.');
         }
     }
 
     public function show(Invoice $invoice)
     {
-        $invoice->load(['customer', 'order', 'deliveryNote', 'company', 'createdBy', 'lines.account', 'payments.paymentMethod', 'creditNotes']);
+        $invoice->load(['customer', 'order', 'lines']);
 
         return view('admin.erp.sales.invoices.show', compact('invoice'));
     }
 
     public function edit(Invoice $invoice)
     {
-        if (!in_array($invoice->status, ['draft', 'sent'])) {
+        if (! in_array($invoice->status, ['draft', 'sent'])) {
             return back()->with('error', 'Only draft or sent invoices can be edited.');
         }
 
         $orders = Order::with('customer')
-            ->where('order_type', 'sales')
             ->whereIn('status', ['shipped', 'delivered'])
             ->get(['_id', 'order_number', 'customer_id']);
-        $deliveryNotes = DeliveryNote::with('order.customer')
-            ->where('status', 'delivered')
-            ->get(['_id', 'dn_number', 'order_id']);
         $customers = Customer::where('is_active', true)->get(['_id', 'name', 'email']);
-        $companies = Company::where('is_active', true)->get(['_id', 'name']);
-        $accounts = Account::where('company_id', $invoice->company_id)
-            ->where('is_active', true)
-            ->where('is_control', false)
-            ->get(['_id', 'code', 'name', 'type']);
         $paymentMethods = PaymentMethod::where('is_active', true)->get(['_id', 'name', 'code']);
+        $products = Product::query()->orderBy('name')->get(['_id', 'name', 'sku']);
 
-        $invoice->load('lines.account');
+        $invoice->load('lines');
 
-        return view('admin.erp.sales.invoices.edit', compact('invoice', 'orders', 'deliveryNotes', 'customers', 'companies', 'accounts', 'paymentMethods'));
+        return view('admin.erp.sales.invoices.edit', compact('invoice', 'orders', 'customers', 'paymentMethods', 'products'));
     }
 
     public function update(Request $request, Invoice $invoice)
     {
-        if (!in_array($invoice->status, ['draft', 'sent'])) {
+        if (! in_array($invoice->status, ['draft', 'sent'])) {
             return back()->with('error', 'Only draft or sent invoices can be updated.');
         }
 
         $validated = $request->validate([
-            'company_id' => 'required|exists:companies,_id',
+            'invoice_number' => 'required|string|max:50|unique:invoices,invoice_number,' . $invoice->_id . ',_id',
             'customer_id' => 'required|exists:customers,_id',
             'order_id' => 'nullable|exists:orders,_id',
-            'dn_id' => 'nullable|exists:delivery_notes,_id',
-            'invoice_number' => 'required|string|max:50|unique:invoices,invoice_number,' . $invoice->_id . ',_id',
-            'invoice_date' => 'required|date',
-            'due_date' => 'nullable|date|after_or_equal:invoice_date',
-            'status' => 'required|in:draft,sent,paid,partially_paid,overdue,cancelled,refunded',
-            'currency' => 'required|string|size:3',
-            'exchange_rate' => 'required|numeric|min:0.000001',
-            'notes' => 'nullable|string',
+            'issued_at' => 'required|date',
+            'due_at' => 'nullable|date|after_or_equal:issued_at',
+            'status' => 'required|in:' . implode(',', self::STATUSES),
+            'payment_method' => 'nullable|string|max:50',
+            'payment_status' => 'nullable|in:pending,paid,failed,refunded',
+            'shipping_cost' => 'nullable|numeric|min:0',
+            'additional_charges' => 'nullable|numeric|min:0',
             'lines' => 'required|array|min:1',
-            'lines.*.description' => 'required|string|max:255',
+            'lines.*.product_id' => 'required|exists:products,_id',
             'lines.*.quantity' => 'required|numeric|min:0.01',
             'lines.*.unit_price' => 'required|numeric|min:0',
             'lines.*.discount_percent' => 'nullable|numeric|min:0|max:100',
             'lines.*.tax_percent' => 'nullable|numeric|min:0|max:100',
-            'lines.*.account_id' => 'nullable|exists:accounts,_id',
         ]);
 
         DB::beginTransaction();
@@ -224,51 +160,20 @@ class InvoiceController extends BaseController
             $linesData = $validated['lines'];
             unset($validated['lines']);
 
-            $subtotal = 0;
-            $taxAmount = 0;
-            $discountAmount = 0;
+            $totals = $this->calculateTotals($linesData);
+            $grandTotal = $totals['subtotal'] - $totals['discount'] + $totals['tax']
+                + ($validated['shipping_cost'] ?? 0) + ($validated['additional_charges'] ?? 0);
 
-            foreach ($linesData as $line) {
-                $lineSubtotal = $line['quantity'] * $line['unit_price'];
-                $lineDiscount = $lineSubtotal * ($line['discount_percent'] ?? 0) / 100;
-                $lineTaxable = $lineSubtotal - $lineDiscount;
-                $lineTax = $lineTaxable * ($line['tax_percent'] ?? 0) / 100;
-
-                $subtotal += $lineSubtotal;
-                $discountAmount += $lineDiscount;
-                $taxAmount += $lineTax;
-            }
-
-            $validated['subtotal'] = $subtotal;
-            $validated['tax_amount'] = $taxAmount;
-            $validated['discount_amount'] = $discountAmount;
-            $validated['total_amount'] = $subtotal - $discountAmount + $taxAmount;
-            $validated['balance_amount'] = $validated['total_amount'] - $invoice->paid_amount;
+            $validated['subtotal'] = $totals['subtotal'];
+            $validated['discount'] = $totals['discount'];
+            $validated['tax'] = $totals['tax'];
+            $validated['grand_total'] = $grandTotal;
+            $validated['balance_amount'] = $grandTotal;
+            $validated['payment_status'] = $validated['payment_status'] ?? 'pending';
 
             $invoice->update($validated);
-
             $invoice->lines()->delete();
-
-            foreach ($linesData as $index => $line) {
-                $lineSubtotal = $line['quantity'] * $line['unit_price'];
-                $lineDiscount = $lineSubtotal * ($line['discount_percent'] ?? 0) / 100;
-                $lineTaxable = $lineSubtotal - $lineDiscount;
-                $lineTax = $lineTaxable * ($line['tax_percent'] ?? 0) / 100;
-
-                InvoiceLine::create([
-                    'invoice_id' => $invoice->_id,
-                    'sequence' => $index + 1,
-                    'description' => $line['description'],
-                    'quantity' => $line['quantity'],
-                    'unit_price' => $line['unit_price'],
-                    'discount_percent' => $line['discount_percent'] ?? 0,
-                    'discount_amount' => $lineDiscount,
-                    'tax_percent' => $line['tax_percent'] ?? 0,
-                    'tax_amount' => $lineTax,
-                    'line_total' => $lineTaxable + $lineTax,
-                    'account_id' => $line['account_id'] ?? null,
-                ]);
-            }
+            $this->createLines($invoice, $linesData);
 
             DB::commit();
 
@@ -276,13 +181,14 @@ class InvoiceController extends BaseController
                 ->with('success', 'Invoice updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to update Invoice: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to update Invoice.');
         }
     }
 
     public function destroy(Invoice $invoice)
     {
-        if (!in_array($invoice->status, ['draft', 'cancelled'])) {
+        if (! in_array($invoice->status, ['draft', 'cancelled'])) {
             return back()->with('error', 'Only draft or cancelled invoices can be deleted.');
         }
 
@@ -299,7 +205,7 @@ class InvoiceController extends BaseController
             return back()->with('error', 'Only draft invoices can be sent.');
         }
 
-        $invoice->update(['status' => 'sent', 'sent_at' => now()]);
+        $invoice->update(['status' => 'sent']);
 
         return back()->with('success', 'Invoice sent to customer.');
     }
@@ -311,7 +217,6 @@ class InvoiceController extends BaseController
             'amount' => 'required|numeric|min:0.01',
             'payment_date' => 'required|date',
             'reference' => 'nullable|string|max:100',
-            'notes' => 'nullable|string',
         ]);
 
         if ($validated['amount'] > $invoice->balance_amount) {
@@ -320,30 +225,23 @@ class InvoiceController extends BaseController
 
         DB::beginTransaction();
         try {
-            // Create payment record
             \App\Models\Payment::create([
-                'company_id' => $invoice->company_id,
+                'company_id' => Company::first()?->_id,
                 'invoice_id' => $invoice->_id,
                 'customer_id' => $invoice->customer_id,
                 'payment_method_id' => $validated['payment_method_id'],
-                'payment_type' => 'receivable',
                 'payment_date' => $validated['payment_date'],
                 'amount' => $validated['amount'],
-                'currency' => $invoice->currency,
-                'exchange_rate' => $invoice->exchange_rate,
-                'reference' => $validated['reference'],
-                'notes' => $validated['notes'],
+                'reference_number' => $validated['reference'] ?? null,
                 'status' => 'completed',
-                'created_by' => auth()->id(),
             ]);
 
-            $newPaid = $invoice->paid_amount + $validated['amount'];
-            $newBalance = $invoice->total_amount - $newPaid;
+            $newBalance = $invoice->balance_amount - $validated['amount'];
 
             $invoice->update([
-                'paid_amount' => $newPaid,
                 'balance_amount' => $newBalance,
                 'status' => $newBalance <= 0 ? 'paid' : 'partially_paid',
+                'payment_status' => $newBalance <= 0 ? 'paid' : 'partial',
             ]);
 
             DB::commit();
@@ -351,7 +249,49 @@ class InvoiceController extends BaseController
             return back()->with('success', 'Payment recorded successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to record payment: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to record payment.');
+        }
+    }
+
+    private function calculateTotals(array $lines): array
+    {
+        $subtotal = 0;
+        $discount = 0;
+        $tax = 0;
+
+        foreach ($lines as $line) {
+            $lineSubtotal = $line['quantity'] * $line['unit_price'];
+            $lineDiscount = $lineSubtotal * ($line['discount_percent'] ?? 0) / 100;
+            $lineTaxable = $lineSubtotal - $lineDiscount;
+            $lineTax = $lineTaxable * ($line['tax_percent'] ?? 0) / 100;
+
+            $subtotal += $lineSubtotal;
+            $discount += $lineDiscount;
+            $tax += $lineTax;
+        }
+
+        return compact('subtotal', 'discount', 'tax');
+    }
+
+    private function createLines(Invoice $invoice, array $lines): void
+    {
+        foreach ($lines as $line) {
+            $lineSubtotal = $line['quantity'] * $line['unit_price'];
+            $lineDiscount = $lineSubtotal * ($line['discount_percent'] ?? 0) / 100;
+            $lineTaxable = $lineSubtotal - $lineDiscount;
+            $lineTax = $lineTaxable * ($line['tax_percent'] ?? 0) / 100;
+
+            InvoiceLine::create([
+                'invoice_id' => $invoice->_id,
+                'product_id' => $line['product_id'],
+                'qty' => $line['quantity'],
+                'unit_price' => $line['unit_price'],
+                'tax_rate' => $line['tax_percent'] ?? 0,
+                'discount_percent' => $line['discount_percent'] ?? 0,
+                'discount_amount' => $lineDiscount,
+                'line_total' => $lineTaxable + $lineTax,
+            ]);
         }
     }
 }

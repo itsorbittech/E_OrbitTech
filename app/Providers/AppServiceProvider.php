@@ -99,6 +99,12 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        View::composer('*', function ($view) {
+            if (! $view->offsetExists('errors')) {
+                $view->with('errors', new \Illuminate\Support\ViewErrorBag);
+            }
+        });
+
         View::composer('components.admin.sidebar', function ($view) {
             $pendingOrdersCount = Cache::remember(
                 'admin.pending_orders_count',

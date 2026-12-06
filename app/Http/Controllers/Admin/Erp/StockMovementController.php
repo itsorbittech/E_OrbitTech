@@ -158,7 +158,8 @@ class StockMovementController extends BaseController
         $products = Product::where('is_active', true)->get(['_id', 'name', 'sku']);
         $locations = Location::where('is_active', true)->get(['_id', 'name', 'code']);
         $companies = Company::where('is_active', true)->get(['_id', 'name']);
+        $batches = Batch::where('quantity', '>', 0)->with('product')->get(['_id', 'batch_number', 'product_id', 'quantity']);
 
-        return view('admin.erp.inventory.stock-movements.adjustment', compact('products', 'locations', 'companies'));
+        return view('admin.erp.inventory.stock-movements.adjustment', compact('products', 'locations', 'companies', 'batches'));
     }
 }

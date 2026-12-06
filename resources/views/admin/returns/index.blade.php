@@ -21,10 +21,10 @@
     $statusStyles = [
         'requested' => ['bg' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]', 'dot' => 'bg-[var(--color-steel)]', 'icon' => 'fa-clock'],
         'under_review' => ['bg' => 'bg-[var(--color-red)]/10 text-[var(--color-red)]', 'dot' => 'bg-[var(--color-red)]', 'icon' => 'fa-magnifying-glass'],
-        'approved' => ['bg' => 'bg-[#1B7A43]/10 text-[#1B7A43]', 'dot' => 'bg-[#1B7A43]', 'icon' => 'fa-circle-check'],
+        'approved' => ['bg' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]', 'dot' => 'bg-[var(--color-sale)]', 'icon' => 'fa-circle-check'],
         'rejected' => ['bg' => 'bg-[var(--color-red)]/10 text-[var(--color-red)]', 'dot' => 'bg-[var(--color-red)]', 'icon' => 'fa-circle-xmark'],
         'returned' => ['bg' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]', 'dot' => 'bg-[var(--color-steel)]', 'icon' => 'fa-box-open'],
-        'completed' => ['bg' => 'bg-[#1B7A43]/10 text-[#1B7A43]', 'dot' => 'bg-[#1B7A43]', 'icon' => 'fa-box-open'],
+        'completed' => ['bg' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]', 'dot' => 'bg-[var(--color-sale)]', 'icon' => 'fa-box-open'],
     ];
     $openStatuses = ['requested', 'under_review'];
 @endphp
@@ -122,7 +122,7 @@
                                 @if($needsAction)
                                     <form method="POST" action="{{ route('admin.returns.approve', $return->getKey()) }}" data-confirm="Approve return {{ $return->return_number }}?">
                                         @csrf
-                                        <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#1B7A43] text-white hover:bg-[#166436] transition">Approve</button>
+                                        <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--color-sale)] text-white hover:bg-[var(--color-sale)] transition">Approve</button>
                                     </form>
                                 @endif
                                 <a href="{{ route('admin.returns.show', $return->getKey()) }}" class="text-sm text-[var(--color-red)] hover:text-[var(--color-red-dark)]">{{ $needsAction ? 'Review' : 'View' }}</a>

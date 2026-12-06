@@ -57,7 +57,7 @@
     @php
         $summaryCards = [
             ['label' => 'Total Methods', 'value' => $stats['total'] ?? 0, 'icon' => 'fa-money-bill-transfer', 'tone' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]'],
-            ['label' => 'Active', 'value' => $stats['active'] ?? 0, 'icon' => 'fa-circle-check', 'tone' => 'bg-[#1B7A43]/10 text-[#1B7A43]'],
+            ['label' => 'Active', 'value' => $stats['active'] ?? 0, 'icon' => 'fa-circle-check', 'tone' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]'],
             ['label' => 'Inactive', 'value' => $stats['inactive'] ?? 0, 'icon' => 'fa-circle-pause', 'tone' => 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]'],
             ['label' => 'Stripe Enabled', 'value' => $stats['stripe_ready'] ?? 0, 'icon' => 'fa-stripe', 'family' => 'fa-brands', 'tone' => 'bg-[#635BFF]/10 text-[#635BFF]'],
         ];
@@ -170,7 +170,7 @@
                             @if($method->is_cod)
                                 <span class="text-sm text-[var(--color-steel)]">—</span>
                             @elseif($method->stripe_enabled)
-                                <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full bg-[#1B7A43]/10 text-[#1B7A43]">
+                                <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full bg-[var(--color-sale)]/10 text-[var(--color-sale)]">
                                     <i class="fa-solid fa-circle-check"></i>
                                     Stripe · {{ $method->stripe_sandbox ? 'Test' : 'Live' }}
                                 </span>
@@ -186,7 +186,7 @@
                         </td>
                         <td class="px-6 py-4">
                             @if($method->is_active)
-                                <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full bg-[#1B7A43]/10 text-[#1B7A43]">
+                                <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full bg-[var(--color-sale)]/10 text-[var(--color-sale)]">
                                     <i class="fa-solid fa-circle-check"></i>
                                     Active
                                 </span>

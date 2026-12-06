@@ -22,11 +22,11 @@
 @php
     $statusStyles = [
         \App\Enums\ReviewStatus::Pending->value => ['bg' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]', 'dot' => 'bg-[var(--color-steel)]', 'icon' => 'fa-clock'],
-        \App\Enums\ReviewStatus::Approved->value => ['bg' => 'bg-[#1B7A43]/10 text-[#1B7A43]', 'dot' => 'bg-[#1B7A43]', 'icon' => 'fa-circle-check'],
+        \App\Enums\ReviewStatus::Approved->value => ['bg' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]', 'dot' => 'bg-[var(--color-sale)]', 'icon' => 'fa-circle-check'],
         \App\Enums\ReviewStatus::Rejected->value => ['bg' => 'bg-[var(--color-red)]/10 text-[var(--color-red)]', 'dot' => 'bg-[var(--color-red)]', 'icon' => 'fa-circle-xmark'],
     ];
 
-    $ratingColor = fn (int $r) => $r >= 4 ? 'text-[#1B7A43]' : ($r >= 2 ? 'text-[#F59E0B]' : 'text-[var(--color-red)]');
+    $ratingColor = fn (int $r) => $r >= 4 ? 'text-[var(--color-sale)]' : ($r >= 2 ? 'text-[var(--color-amber-light)]' : 'text-[var(--color-red)]');
 @endphp
 
 {{-- Summary cards --}}
@@ -34,7 +34,7 @@
     @php
         $cards = [
             ['label' => 'Pending', 'value' => number_format($stats['pending'] ?? 0), 'icon' => 'fa-clock', 'tone' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)'],
-            ['label' => 'Approved', 'value' => number_format($stats['approved'] ?? 0), 'icon' => 'fa-circle-check', 'tone' => 'bg-[#1B7A43]/10 text-[#1B7A43]'],
+            ['label' => 'Approved', 'value' => number_format($stats['approved'] ?? 0), 'icon' => 'fa-circle-check', 'tone' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]'],
             ['label' => 'Rejected', 'value' => number_format($stats['rejected'] ?? 0), 'icon' => 'fa-circle-xmark', 'tone' => 'bg-[var(--color-red)]/10 text-[var(--color-red)]'],
             ['label' => 'Average Rating', 'value' => ($stats['average'] ?? 0) . '/5', 'icon' => 'fa-star', 'tone' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]'],
         ];
@@ -158,7 +158,7 @@
                             <p class="text-sm font-medium text-[var(--color-ink)]">{{ $review->customer->full_name ?? 'Unknown' }}</p>
                             <p class="text-xs text-[var(--color-steel)]">{{ $review->customer->email ?? '-' }}</p>
                             @if($review->is_verified_purchase)
-                                <span class="mt-1 inline-flex items-center gap-1 text-xs text-[#1B7A43]"><i class="fa-solid fa-check-circle"></i> Verified purchase</span>
+                                <span class="mt-1 inline-flex items-center gap-1 text-xs text-[var(--color-sale)]"><i class="fa-solid fa-check-circle"></i> Verified purchase</span>
                             @endif
                         </td>
                         <td class="px-6 py-4">
@@ -179,7 +179,7 @@
                                 @if($review->status !== \App\Enums\ReviewStatus::Approved)
                                     <form method="POST" action="{{ route('admin.reviews.approve', $review->getKey()) }}" data-confirm="Approve this review?">
                                         @csrf
-                                        <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#1B7A43] text-white hover:bg-[#166436] transition">Approve</button>
+                                        <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--color-sale)] text-white hover:bg-[var(--color-sale)] transition">Approve</button>
                                     </form>
                                 @endif
                                 @if($review->status !== \App\Enums\ReviewStatus::Rejected)

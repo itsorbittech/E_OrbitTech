@@ -24,10 +24,10 @@
     <form method="GET" class="p-4 border-b flex flex-wrap gap-4 items-end">
         <div class="flex-1 min-w-[200px]">
             <label class="sr-only" for="search">Search</label>
-            <input type="text" name="q" id="search" value="{{ request('q') }}" placeholder="Search by title..." class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+            <input type="text" name="q" id="search" value="{{ request('q') }}" placeholder="Search by title..." class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
         </div>
         <div class="min-w-[150px]">
-            <select name="status" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+            <select name="status" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
                 <option value="">All Status</option>
                 <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Active</option>
                 <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>Inactive</option>
@@ -58,7 +58,7 @@
                         <td class="px-4 py-3 font-medium text-[var(--color-ink)]">{{ $benefit->title }}</td>
                         <td class="px-4 py-3 text-[var(--color-ink-soft)] max-w-xs truncate">{{ $benefit->description }}</td>
                         <td class="px-4 py-3">
-                            <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $benefit->is_active ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]' }}">
+                            <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $benefit->is_active ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]' }}">
                                 {{ $benefit->is_active ? 'Active' : 'Inactive' }}
                             </span>
                         </td>

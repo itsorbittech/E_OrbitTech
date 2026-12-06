@@ -26,8 +26,8 @@
 
     $positionMeta = [
         'homepage' => ['label' => 'Homepage', 'classes' => 'bg-[var(--color-red)]/10 text-[var(--color-red)]', 'icon' => 'fa-house'],
-        'promotional' => ['label' => 'Promotional', 'classes' => 'bg-[#1B7A43]/10 text-[#1B7A43]', 'icon' => 'fa-tags'],
-        'sale' => ['label' => 'Sale', 'classes' => 'bg-[#F59E0B]/10 text-[#B45309]', 'icon' => 'fa-percent'],
+        'promotional' => ['label' => 'Promotional', 'classes' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]', 'icon' => 'fa-tags'],
+        'sale' => ['label' => 'Sale', 'classes' => 'bg-[var(--color-amber-light)]/10 text-[var(--color-amber)]', 'icon' => 'fa-percent'],
         'footer' => ['label' => 'Footer', 'classes' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]', 'icon' => 'fa-shoe-prints'],
     ];
 
@@ -39,9 +39,9 @@
     @foreach($bannerStats as $stat)
         @php
             $toneClasses = match ($stat['tone']) {
-                'success' => ['value' => 'text-[#1B7A43]', 'icon' => 'bg-[#1B7A43]/10 text-[#1B7A43]'],
+                'success' => ['value' => 'text-[var(--color-sale)]', 'icon' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]'],
                 'danger' => ['value' => 'text-[var(--color-red)]', 'icon' => 'bg-[var(--color-red)]/10 text-[var(--color-red)]'],
-                'warning' => ['value' => 'text-[#B45309]', 'icon' => 'bg-[#F59E0B]/10 text-[#B45309]'],
+                'warning' => ['value' => 'text-[var(--color-amber)]', 'icon' => 'bg-[var(--color-amber-light)]/10 text-[var(--color-amber)]'],
                 default => ['value' => 'text-[var(--color-ink)]', 'icon' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]'],
             };
             $query = array_merge([
@@ -163,13 +163,13 @@
                             $stateNote = 'Closed '.$endsAt->diffForHumans();
                         } elseif ($startsAt && $startsAt->gt($now)) {
                             $stateLabel = 'Scheduled';
-                            $stateClasses = 'bg-[#F59E0B]/10 text-[#B45309]';
-                            $stateDot = 'bg-[#F59E0B]';
+                            $stateClasses = 'bg-[var(--color-amber-light)]/10 text-[var(--color-amber)]';
+                            $stateDot = 'bg-[var(--color-amber-light)]';
                             $stateNote = 'Opens '.$startsAt->diffForHumans();
                         } else {
                             $stateLabel = 'Live';
-                            $stateClasses = 'bg-[#1B7A43]/10 text-[#1B7A43]';
-                            $stateDot = 'bg-[#1B7A43]';
+                            $stateClasses = 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]';
+                            $stateDot = 'bg-[var(--color-sale)]';
                             $stateNote = $endsAt ? 'Closes in '.$endsAt->diffForHumans() : 'Always on';
                         }
 
@@ -240,7 +240,7 @@
                             <p class="text-xs text-[var(--color-steel)]">to {{ $endsAt ? $endsAt->format('M d, Y H:i') : '—' }}</p>
                             @if($progress !== null)
                                 <div class="w-32 h-1 rounded-full bg-[var(--color-line)] mt-2 overflow-hidden" title="{{ $progress }}% of the window elapsed">
-                                    <div class="h-full rounded-full {{ $stateLabel === 'Live' ? 'bg-[#1B7A43]' : 'bg-[var(--color-steel)]' }}" style="width: {{ $progress }}%"></div>
+                                    <div class="h-full rounded-full {{ $stateLabel === 'Live' ? 'bg-[var(--color-sale)]' : 'bg-[var(--color-steel)]' }}" style="width: {{ $progress }}%"></div>
                                 </div>
                             @endif
                         </td>

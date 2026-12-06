@@ -31,8 +31,8 @@
         </div>
     </div>
     <div class="bg-[var(--color-paper)] rounded-lg border hairline p-4 flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-[#1B7A43]/10 flex items-center justify-center flex-shrink-0">
-            <i class="fa-solid fa-circle-check text-[#1B7A43]"></i>
+        <div class="w-10 h-10 rounded-lg bg-[var(--color-sale)]/10 flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-circle-check text-[var(--color-sale)]"></i>
         </div>
         <div>
             <p class="text-xs text-[var(--color-steel)] uppercase tracking-wider">Active</p>
@@ -113,8 +113,8 @@
                             {{ ($taxRule->targets_count ?? 0) > 0 ? $taxRule->targets_count.' target(s)' : 'Applies to all' }}
                         </td>
                         <td class="px-6 py-4">
-                            <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full {{ $taxRule->is_active ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}">
-                                <span class="w-1.5 h-1.5 rounded-full {{ $taxRule->is_active ? 'bg-[#1B7A43]' : 'bg-[var(--color-steel)]' }}"></span>
+                            <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full {{ $taxRule->is_active ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}">
+                                <span class="w-1.5 h-1.5 rounded-full {{ $taxRule->is_active ? 'bg-[var(--color-sale)]' : 'bg-[var(--color-steel)]' }}"></span>
                                 {{ $taxRule->is_active ? 'Active' : 'Inactive' }}
                             </span>
                         </td>

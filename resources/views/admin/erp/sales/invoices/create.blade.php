@@ -1,15 +1,15 @@
-@extends('admin.layouts.app')
+@extends('layouts.admin')
 
 @section('title', 'Create Invoice')
 
 @section('content')
 <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
     <div>
-        <h1 class="text-2xl font-bold text-white">Create Invoice</h1>
-        <p class="text-gray-400 mt-1">Create a new sales invoice</p>
+        <h1 class="text-2xl font-bold text-[var(--color-ink)]">Create Invoice</h1>
+        <p class="text-[var(--color-steel)] mt-1">Create a new sales invoice</p>
     </div>
     <a href="{{ route('admin.erp.sales.invoices.index') }}"
-       class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2">
+       class="bg-[var(--color-paper-dim)] hover:bg-[var(--color-line)] text-[var(--color-ink)] px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
         </svg>
@@ -17,28 +17,27 @@
     </a>
 </div>
 
-<form method="POST" action="{{ route('admin.erp.sales.invoices.store') }}" class="space-y-6">
+<form method="POST" action="{{ route('admin.erp.sales.invoices.store') }}" class="space-y-6" x-data="invoiceLines()">
     @csrf
 
-    {{-- Invoice Details --}}
-    <div class="bg-[var(--color-ink)] rounded-xl border border-gray-800 p-6">
-        <h2 class="text-lg font-semibold text-white mb-4">Invoice Details</h2>
+    <div class="bg-white rounded-xl border border-[var(--color-line)] p-6">
+        <h2 class="text-lg font-semibold text-[var(--color-ink)] mb-4">Invoice Details</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
-                <label class="block text-sm font-medium text-gray-300 mb-1">Customer <span class="text-red-500">*</span></label>
-                <select name="customer_id" required class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-[var(--color-red)] focus:border-transparent">
+                <label class="block text-sm font-medium text-[var(--color-steel)] mb-1">Invoice Number <span class="text-[var(--color-red)]">*</span></label>
+                <input type="text" name="invoice_number" value="{{ old('invoice_number') }}" required class="w-full bg-white border border-[var(--color-line)] rounded-lg px-3 py-2 text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-red)] focus:border-transparent">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-[var(--color-steel)] mb-1">Customer <span class="text-[var(--color-red)]">*</span></label>
+                <select name="customer_id" required class="w-full bg-white border border-[var(--color-line)] rounded-lg px-3 py-2 text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-red)] focus:border-transparent">
                     @foreach($customers as $customer)
                         <option value="{{ $customer->_id }}">{{ $customer->name }}</option>
                     @endforeach
                 </select>
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-300 mb-1">Invoice Number</label>
-                <input type="text" name="invoice_number" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-[var(--color-red)] focus:border-transparent" readonly>
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-300 mb-1">Order</label>
-                <select name="order_id" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-[var(--color-red)] focus:border-transparent">
+                <label class="block text-sm font-medium text-[var(--color-steel)] mb-1">Order</label>
+                <select name="order_id" class="w-full bg-white border border-[var(--color-line)] rounded-lg px-3 py-2 text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-red)] focus:border-transparent">
                     <option value="">None</option>
                     @foreach($orders as $order)
                         <option value="{{ $order->_id }}">{{ $order->order_number }}</option>
@@ -46,74 +45,89 @@
                 </select>
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-300 mb-1">Delivery Note</label>
-                <select name="dn_id" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-[var(--color-red)] focus:border-transparent">
+                <label class="block text-sm font-medium text-[var(--color-steel)] mb-1">Payment Method</label>
+                <select name="payment_method" class="w-full bg-white border border-[var(--color-line)] rounded-lg px-3 py-2 text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-red)] focus:border-transparent">
                     <option value="">None</option>
-                    @foreach($deliveryNotes as $dn)
-                        <option value="{{ $dn->_id }}">{{ $dn->dn_number }}</option>
+                    @foreach($paymentMethods as $pm)
+                        <option value="{{ $pm->code ?? $pm->name }}">{{ $pm->name }}</option>
                     @endforeach
                 </select>
             </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
             <div>
-                <label class="block text-sm font-medium text-gray-300 mb-1">Invoice Date <span class="text-red-500">*</span></label>
-                <input type="date" name="invoice_date" required value="{{ now()->format('Y-m-d') }}" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-[var(--color-red)] focus:border-transparent">
+                <label class="block text-sm font-medium text-[var(--color-steel)] mb-1">Issued At <span class="text-[var(--color-red)]">*</span></label>
+                <input type="date" name="issued_at" value="{{ old('issued_at', now()->format('Y-m-d')) }}" required class="w-full bg-white border border border-[var(--color-line)] rounded-lg px-3 py-2 text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-red)] focus:border-transparent">
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-300 mb-1">Due Date <span class="text-red-500">*</span></label>
-                <input type="date" name="due_date" required class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-[var(--color-red)] focus:border-transparent">
+                <label class="block text-sm font-medium text-[var(--color-steel)] mb-1">Due At</label>
+                <input type="date" name="due_at" value="{{ old('due_at') }}" class="w-full bg-white border border-[var(--color-line)] rounded-lg px-3 py-2 text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-red)] focus:border-transparent">
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-300 mb-1">Status</label>
-                <select name="status" required class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-[var(--color-red)] focus:border-transparent">
-                    <option value="draft">Draft</option>
-                    <option value="open">Open</option>
+                <label class="block text-sm font-medium text-[var(--color-steel)] mb-1">Status</label>
+                <select name="status" required class="w-full bg-white border border-[var(--color-line)] rounded-lg px-3 py-2 text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-red)] focus:border-transparent">
+                    @foreach(['draft','sent','paid','partially_paid','overdue','cancelled','refunded'] as $s)
+                        <option value="{{ $s }}" {{ $s === 'draft' ? 'selected' : '' }}>{{ ucfirst($s) }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-[var(--color-steel)] mb-1">Payment Status</label>
+                <select name="payment_status" class="w-full bg-white border border-[var(--color-line)] rounded-lg px-3 py-2 text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-red)] focus:border-transparent">
+                    <option value="pending" selected>Pending</option>
                     <option value="paid">Paid</option>
-                    <option value="partially_paid">Partial</option>
-                    <option value="void">Voided</option>
+                    <option value="failed">Failed</option>
                     <option value="refunded">Refunded</option>
                 </select>
             </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-300 mb-1">Currency</label>
-                <select name="currency" required class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-[var(--color-red)] focus:border-transparent">
-                    <option value="PKR" selected>PKR</option>
-                    <option value="USD">USD</option>
-                    <option value="EUR">EUR</option>
-                    <option value="GBP">GBP</option>
-                </select>
-            </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
             <div>
-                <label class="block text-sm font-medium text-gray-300 mb-1">Exchange Rate</label>
-                <input type="number" name="exchange_rate" step="0.000001" value="1" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-[var(--color-red)] focus:border-transparent">
+                <label class="block text-sm font-medium text-[var(--color-steel)] mb-1">Shipping Cost</label>
+                <input type="number" name="shipping_cost" step="0.01" min="0" value="{{ old('shipping_cost', 0) }}" class="w-full bg-white border border-[var(--color-line)] rounded-lg px-3 py-2 text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-red)] focus:border-transparent">
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-300 mb-1">Paid Amount</label>
-                <input type="number" name="paid_amount" step="0.01" min="0" value="0" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-[var(--color-red)] focus:border-transparent">
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-300 mb-1">FBR Invoice Number</label>
-                <input type="text" name="fbr_invoice_number" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-[var(--color-red)] focus:border-transparent">
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-300 mb-1">Rounding Adjustment</label>
-                <input type="number" name="rounding_adjustment" step="0.01" min="0" value="0" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-[var(--color-red)] focus:border-transparent">
-            </div>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
-            <div class="lg:col-span-4">
-                <label class="block text-sm font-medium text-gray-300 mb-1">Notes</label>
-                <textarea name="notes" rows="2" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-[var(--color-red)] focus:border-transparent"></textarea>
+                <label class="block text-sm font-medium text-[var(--color-steel)] mb-1">Additional Charges</label>
+                <input type="number" name="additional_charges" step="0.01" min="0" value="{{ old('additional_charges', 0) }}" class="w-full bg-white border border-[var(--color-line)] rounded-lg px-3 py-2 text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-red)] focus:border-transparent">
             </div>
         </div>
     </div>
 
-    {{-- Actions --}}
-    <div class="flex justify-end gap-3 pt-4 border-t border-gray-800">
-        <a href="{{ route('admin.erp.sales.invoices.index') }}" class="bg-gray-700 hover:bg-gray-600 text-white px-6 py-2.5 rounded-lg font-medium transition-colors">
+    <div class="bg-white rounded-xl border border-[var(--color-line)] p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-[var(--color-ink)]">Line Items</h2>
+            <button type="button" @click="addRow()" class="bg-[var(--color-paper-dim)] hover:bg-[var(--color-line)] text-[var(--color-ink)] px-3 py-1.5 rounded-lg text-sm font-medium transition-colors">+ Add Row</button>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="text-[var(--color-steel)] border-b border-[var(--color-line)]">
+                    <tr>
+                        <th class="text-left py-2 pr-2">Product</th>
+                        <th class="text-left py-2 pr-2">Quantity</th>
+                        <th class="text-left py-2 pr-2">Unit Price</th>
+                        <th class="text-left py-2 pr-2">Discount %</th>
+                        <th class="text-left py-2 pr-2">Tax %</th>
+                        <th class="w-10"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template x-for="(row, idx) in rows" :key="idx">
+                        <tr class="border-b border-[var(--color-line)]">
+                            <td class="py-2 pr-2"><select :name="'lines[' + idx + '][product_id]'" required class="w-full bg-white border border-[var(--color-line)] rounded-lg px-3 py-2 text-[var(--color-ink)]"><option value="">Select product</option>@foreach($products as $product)<option value="{{ $product->_id }}">{{ $product->name }}</option>@endforeach</select></td>
+                            <td class="py-2 pr-2"><input type="number" :name="'lines[' + idx + '][quantity]'" step="0.01" min="0.01" value="1" required class="w-full bg-white border border-[var(--color-line)] rounded-lg px-3 py-2 text-[var(--color-ink)]"></td>
+                            <td class="py-2 pr-2"><input type="number" :name="'lines[' + idx + '][unit_price]'" step="0.01" min="0" value="0" required class="w-full bg-white border border-[var(--color-line)] rounded-lg px-3 py-2 text-[var(--color-ink)]"></td>
+                            <td class="py-2 pr-2"><input type="number" :name="'lines[' + idx + '][discount_percent]'" step="0.01" min="0" max="100" value="0" class="w-full bg-white border border-[var(--color-line)] rounded-lg px-3 py-2 text-[var(--color-ink)]"></td>
+                            <td class="py-2 pr-2"><input type="number" :name="'lines[' + idx + '][tax_percent]'" step="0.01" min="0" value="0" class="w-full bg-white border border-[var(--color-line)] rounded-lg px-3 py-2 text-[var(--color-ink)]"></td>
+                            <td class="py-2 text-right"><button type="button" @click="removeRow(idx)" :disabled="rows.length <= 1" class="text-[var(--color-red)] disabled:opacity-40 text-xs font-medium">Remove</button></td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="flex justify-end gap-3 pt-4 border-t border-[var(--color-line)]">
+        <a href="{{ route('admin.erp.sales.invoices.index') }}" class="bg-[var(--color-paper-dim)] hover:bg-[var(--color-line)] text-[var(--color-ink)] px-6 py-2.5 rounded-lg font-medium transition-colors">
             Cancel
         </a>
         <button type="submit" class="bg-[var(--color-red)] hover:bg-[var(--color-red)]/90 text-white px-6 py-2.5 rounded-lg font-medium transition-colors flex items-center gap-2">
@@ -124,4 +138,25 @@
         </button>
     </div>
 </form>
+
 @endsection
+@push('scripts')
+<script nonce="{{ $cspNonce }}">
+document.addEventListener('alpine:init', function () {
+    window.Alpine.data('invoiceLines', function (initial) {
+        const rows = initial || [1, 2, 3];
+        const isObject = rows.length && typeof rows[0] === 'object' && rows[0] !== null;
+        return {
+            rows: rows,
+            addRow: function () {
+                if (isObject) this.rows.push({ product_id: '', quantity: 1, unit_price: 0, discount_percent: 0, tax_percent: 0 });
+                else this.rows.push(this.rows.length + 1);
+            },
+            removeRow: function (i) {
+                if (this.rows.length > 1) this.rows.splice(i, 1);
+            },
+        };
+    });
+});
+</script>
+@endpush

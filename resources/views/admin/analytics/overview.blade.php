@@ -118,7 +118,7 @@
             </div>
 
             @if($hasChange)
-                <p class="text-xs mt-2 inline-flex items-center gap-1 {{ $up ? 'text-[#1B7A43]' : 'text-[var(--color-red)]' }}">
+                <p class="text-xs mt-2 inline-flex items-center gap-1 {{ $up ? 'text-[var(--color-sale)]' : 'text-[var(--color-red)]' }}">
                     <i class="fa-solid {{ $up ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down' }} text-[10px]"></i>
                     {{ number_format(abs($kpi['change']), 1) }}% <span class="text-[var(--color-steel)]">vs previous period</span>
                 </p>

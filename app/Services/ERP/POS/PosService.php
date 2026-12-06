@@ -2,26 +2,24 @@
 
 namespace App\Services\ERP\POS;
 
-use App\Models\PosDevice;
-use App\Models\PosShift;
-use App\Models\PosTransaction;
 use App\Models\CashDrawer;
+use App\Models\Customer;
 use App\Models\Invoice;
 use App\Models\InvoiceLine;
-use App\Models\Customer;
+use App\Models\Location;
+use App\Models\PaymentMethod;
+use App\Models\PosShift;
+use App\Models\PosTransaction;
 use App\Models\Product;
 use App\Models\ProductVariant;
-use App\Models\PaymentMethod;
-use App\Models\Location;
-use App\Services\ERP\Inventory\InventoryService;
 use App\Services\ERP\Accounting\JournalService;
+use App\Services\ERP\Inventory\InventoryService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class PosService
 {
     public function __construct(
-        protected PosDevice $deviceModel,
         protected PosShift $shiftModel,
         protected PosTransaction $transactionModel,
         protected CashDrawer $drawerModel,
@@ -41,35 +39,25 @@ class PosService
      */
     public function openShift(
         string $companyId,
-        string $deviceId,
         string $userId,
         float $openingFloat,
         array $cashBreakdown = []
     ): PosShift {
-        return DB::transaction(function () use ($companyId, $deviceId, $userId, $openingFloat, $cashBreakdown) {
-            $device = $this->deviceModel->findOrFail($deviceId);
-            
-            if ($device->company_id !== $companyId) {
-                throw ValidationException::withMessages([
-                    'device' => 'Device does not belong to this company',
-                ]);
-            }
-
-            // Check if there's already an open shift for this device
+        return DB::transaction(function () use ($companyId, $userId, $openingFloat, $cashBreakdown) {
+            // Check if there's already an open shift for this company/user
             $openShift = $this->shiftModel
-                ->where('pos_device_id', $deviceId)
+                ->where('company_id', $companyId)
                 ->where('status', 'open')
                 ->first();
 
             if ($openShift) {
                 throw ValidationException::withMessages([
-                    'shift' => 'There is already an open shift for this device',
+                    'shift' => 'There is already an open shift',
                 ]);
             }
 
             $shift = $this->shiftModel->create([
                 'company_id' => $companyId,
-                'pos_device_id' => $deviceId,
                 'user_id' => $userId,
                 'status' => 'open',
                 'opened_at' => now(),
@@ -87,7 +75,7 @@ class PosService
                 ]);
             }
 
-            return $shift->load('posDevice', 'user');
+            return $shift->load('user');
         });
     }
 
@@ -101,7 +89,7 @@ class PosService
     ): PosShift {
         return DB::transaction(function () use ($shiftId, $actualCash, $cashBreakdown) {
             $shift = $this->shiftModel->findOrFail($shiftId);
-            
+
             if ($shift->status !== 'open') {
                 throw ValidationException::withMessages([
                     'shift' => 'Shift is not open',
@@ -144,7 +132,7 @@ class PosService
             $zReport = $this->generateZReport($shiftId);
             $shift->update(['z_report' => $zReport]);
 
-            return $shift->fresh()->load('posDevice', 'user', 'cashDrawers');
+            return $shift->fresh()->load('user', 'cashDrawers');
         });
     }
 
@@ -156,8 +144,8 @@ class PosService
         array $data
     ): Invoice {
         return DB::transaction(function () use ($shiftId, $data) {
-            $shift = $this->shiftModel->with('posDevice.location')->findOrFail($shiftId);
-            
+            $shift = $this->shiftModel->findOrFail($shiftId);
+
             if ($shift->status !== 'open') {
                 throw ValidationException::withMessages([
                     'shift' => 'Shift is not open',
@@ -204,7 +192,7 @@ class PosService
                     $shift->company_id,
                     $product->_id,
                     $variant?->_id,
-                    $shift->posDevice->location_id
+                    null
                 );
 
                 if ($available < $qty) {
@@ -235,7 +223,7 @@ class PosService
                     $shift->company_id,
                     $product->_id,
                     $variant?->_id,
-                    $shift->posDevice->location_id,
+                    null,
                     $qty,
                     $unitPrice,
                     null,
@@ -296,7 +284,7 @@ class PosService
     ): Invoice {
         return DB::transaction(function () use ($shiftId, $originalInvoiceId, $data) {
             $shift = $this->shiftModel->findOrFail($shiftId);
-            
+
             if ($shift->status !== 'open') {
                 throw ValidationException::withMessages([
                     'shift' => 'Shift is not open',
@@ -310,7 +298,7 @@ class PosService
             // Create refund invoice (negative amounts)
             $refundInvoice = $this->invoiceModel->create([
                 'company_id' => $shift->company_id,
-                'invoice_number' => 'REF-' . $this->getNextPOSInvoiceNumber($shift->company_id),
+                'invoice_number' => 'REF-'.$this->getNextPOSInvoiceNumber($shift->company_id),
                 'customer_id' => $originalInvoice->customer_id,
                 'pos_shift_id' => $shift->_id,
                 'currency' => $originalInvoice->currency,
@@ -366,7 +354,7 @@ class PosService
                     $shift->company_id,
                     $originalLine->product_id,
                     $originalLine->variant_id,
-                    $shift->posDevice->location_id,
+                    null,
                     $qty,
                     $unitPrice,
                     null,
@@ -430,16 +418,17 @@ class PosService
 
         $last = $this->invoiceModel
             ->where('company_id', $companyId)
-            ->where('invoice_number', 'like', $prefix . '%')
+            ->where('invoice_number', 'like', $prefix.'%')
             ->orderBy('invoice_number', 'desc')
             ->value('invoice_number');
 
         if ($last) {
             $num = (int) str_replace($prefix, '', $last);
-            return $prefix . str_pad($num + 1, 6, '0', STR_PAD_LEFT);
+
+            return $prefix.str_pad($num + 1, 6, '0', STR_PAD_LEFT);
         }
 
-        return $prefix . '000001';
+        return $prefix.'000001';
     }
 
     /**
@@ -482,7 +471,7 @@ class PosService
         return [
             'shift' => [
                 'id' => $shift->_id,
-                'device' => $shift->posDevice?->name,
+                'device' => null,
                 'user' => $shift->user?->name,
                 'opened_at' => $shift->opened_at,
                 'closed_at' => $shift->closed_at,

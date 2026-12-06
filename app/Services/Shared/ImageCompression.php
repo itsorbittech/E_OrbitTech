@@ -30,9 +30,18 @@ class ImageCompression
         $realPath = $file->getRealPath();
         $mimeType = $file->getMimeType();
 
-        // HEIC/HEIF not supported by GD - throw clear error
+        // HEIC/HEIF: convert to JPEG via ImageMagick CLI
         if (in_array($mimeType, ['image/heic', 'image/heif'])) {
-            throw new InvalidArgumentException('HEIC/HEIF images are not supported. Please convert to JPEG, PNG, or WebP before uploading.');
+            $heicBase = tempnam(sys_get_temp_dir(), 'heic_');
+            $jpgPath = $heicBase.'.jpg';
+            @unlink($heicBase);
+            $cmd = "magick \"{$realPath}\" -strip -quality 85 \"{$jpgPath}\" 2>&1";
+            exec($cmd, $out, $exitCode);
+            if ($exitCode !== 0 || !is_file($jpgPath)) {
+                throw new InvalidArgumentException('HEIC/HEIF conversion failed. Please convert to JPEG, PNG, or WebP before uploading.');
+            }
+            $realPath = $jpgPath;
+            $mimeType = 'image/jpeg';
         }
 
         $isPng = str_contains($mimeType, 'png');
@@ -41,7 +50,10 @@ class ImageCompression
 
         [$origW, $origH] = $this->readDimensions($realPath);
 
-        if ($origW <= $maxWidth) {
+        // For HEIC/HEIF we converted to a temp JPEG, so a successful read means
+        // we must always run through GD rather than skipping to a return of the
+        // original uploaded file.
+        if ($origW <= $maxWidth && $realPath === $file->getRealPath()) {
             return $file;
         }
 
@@ -56,7 +68,7 @@ class ImageCompression
         }
 
         if (! $src) {
-            return $file;
+            throw new InvalidArgumentException('The uploaded file could not be processed.');
         }
 
         $newW = $maxWidth;
@@ -96,6 +108,11 @@ class ImageCompression
 
         if (is_file($tempPath)) {
             @unlink($tempPath);
+        }
+
+        // Clean up HEIC-converted temp JPEG if we created one
+        if (isset($jpgPath) && is_file($jpgPath)) {
+            @unlink($jpgPath);
         }
 
         return new UploadedFile(

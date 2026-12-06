@@ -21,7 +21,7 @@
 
     <div class="mb-6">
         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Default Shipping Cost</label>
-        <input type="number" name="default_shipping_cost" value="{{ old('default_shipping_cost', $settings['default_shipping_cost'] ?? '') }}" step="0.01" min="0" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+        <input type="number" name="default_shipping_cost" value="{{ old('default_shipping_cost', $settings['default_shipping_cost'] ?? '') }}" step="0.01" min="0" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
         @error('default_shipping_cost') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
         <p class="mt-1 text-xs text-[var(--color-steel)]">Used when no shipping zone/rule matches the customer's location.</p>
     </div>

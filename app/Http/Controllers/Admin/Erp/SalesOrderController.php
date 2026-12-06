@@ -18,7 +18,7 @@ class SalesOrderController extends BaseController
     public function index(Request $request)
     {
         $query = Order::with(['customer', 'company', 'createdBy'])
-            ->where('order_type', 'sales')
+            ->where('channel', 'sales')
             ->orderByDesc('created_at');
 
         if ($request->filled('customer_id')) {
@@ -97,8 +97,8 @@ class SalesOrderController extends BaseController
             $validated['tax_amount'] = $taxAmount;
             $validated['discount_amount'] = $discountAmount;
             $validated['total_amount'] = $subtotal - $discountAmount + $taxAmount;
-            $validated['order_number'] = 'SO-' . now()->format('Ymd') . '-' . str_pad(Order::where('order_type', 'sales')->whereDate('created_at', today())->count() + 1, 4, '0', STR_PAD_LEFT);
-            $validated['order_type'] = 'sales';
+            $validated['order_number'] = 'SO-' . now()->format('Ymd') . '-' . str_pad(Order::where('channel', 'sales')->whereDate('created_at', today())->count() + 1, 4, '0', STR_PAD_LEFT);
+            $validated['channel'] = 'sales';
             $validated['created_by'] = auth()->id();
 
             if ($request->quote_id) {

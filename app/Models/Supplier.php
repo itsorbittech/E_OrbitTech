@@ -24,13 +24,11 @@ class Supplier extends PrefixedModel
         'address',
         'ntn',
         'strn',
-        'supplier_type',
         'payment_terms',
-        'credit_limit',
-        'outstanding_balance',
         'currency',
+        'credit_limit',
+        'bank_details',
         'is_active',
-        'metadata',
     ];
 
     protected function casts(): array

@@ -16,17 +16,18 @@ class Account extends PrefixedModel
 
     protected $fillable = [
         'company_id',
+        'account_type_id',
+        'parent_id',
         'code',
         'name',
         'name_ur',
-        'type',
-        'sub_type',
-        'parent_id',
-        'currency',
         'is_control',
         'is_active',
+        'metadata',
+        'type',
+        'sub_type',
         'opening_balance',
-        'description',
+        'currency',
     ];
 
     protected function casts(): array
@@ -56,6 +57,11 @@ class Account extends PrefixedModel
     public function journalLines(): HasMany
     {
         return $this->hasMany(JournalLine::class, 'account_id', '_id');
+    }
+
+    public function bankAccounts(): HasMany
+    {
+        return $this->hasMany(BankAccount::class, 'account_id', '_id');
     }
 
     protected function getIdPrefix(): string

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Company;
 use App\Models\Customer;
 use App\Models\User;
 use App\Services\Audit\AuditService;
@@ -70,7 +71,7 @@ class CustomerController extends Controller
             'create_user_account' => 'nullable|boolean',
         ]);
 
-        return DB::transaction(function () use ($validated) {
+        return DB::transaction(function () use ($validated, $request) {
             $user = null;
             if ($request->boolean('create_user_account') && ! empty($validated['password'])) {
                 // 'password' is not fillable and users.password is NOT NULL, so
@@ -88,6 +89,9 @@ class CustomerController extends Controller
             }
 
             $customer = Customer::create([
+                'company_id' => Company::first()?->_id,
+                'code' => 'CUST-'.str_pad((string) (Customer::count() + 1), 4, '0', STR_PAD_LEFT),
+                'name' => $validated['first_name'].' '.$validated['last_name'],
                 'first_name' => $validated['first_name'],
                 'last_name' => $validated['last_name'],
                 'email' => $validated['email'],

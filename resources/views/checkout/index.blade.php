@@ -283,7 +283,7 @@ const currencySymbol = @json(currency_symbol());
 function applyCoupon() {
     const code = document.querySelector('input[name="coupon_code_display"]').value;
     if (!code) {
-        alert('Please enter a coupon code.');
+        showToast('Please enter a coupon code.', 'warning');
         return;
     }
     fetch('{{ url("ajax/checkout/apply-coupon") }}', {
@@ -297,7 +297,7 @@ function applyCoupon() {
     }).then(r => {
         // 4xx responses carry a user-facing message; only 5xx/network are generic.
         if (!r.ok && r.status >= 500) {
-            alert('Failed to apply coupon. Please try again.');
+            showToast('Failed to apply coupon. Please try again.', 'error');
             return null;
         }
         return r.json();
@@ -322,9 +322,9 @@ function applyCoupon() {
             document.getElementById('order-total').textContent = currencySymbol + ' ' + Number(total).toFixed(2);
             document.getElementById('coupon_code_input').value = code;
         } else if (data) {
-            alert(data.message || 'Invalid coupon code.');
+            showToast(data.message || 'Invalid coupon code.', 'error');
         }
-    }).catch(() => alert('Failed to apply coupon. Please try again.'));
+    }).catch(() => showToast('Failed to apply coupon. Please try again.', 'error'));
 }
 
 document.addEventListener('DOMContentLoaded', function() {

@@ -15,10 +15,12 @@ use App\Http\Controllers\Admin\CampaignController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ChatShopController;
 use App\Http\Controllers\Admin\CouponController;
+use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EnquiryController;
 use App\Http\Controllers\Admin\Erp\AccountController;
 use App\Http\Controllers\Admin\Erp\AttachmentController;
+use App\Http\Controllers\Admin\Erp\BankAccountController;
 use App\Http\Controllers\Admin\Erp\BatchController;
 use App\Http\Controllers\Admin\Erp\BillController;
 use App\Http\Controllers\Admin\Erp\CashDrawerController;
@@ -30,8 +32,6 @@ use App\Http\Controllers\Admin\Erp\InvoiceController as ErpInvoiceController;
 use App\Http\Controllers\Admin\Erp\JournalEntryController;
 use App\Http\Controllers\Admin\Erp\LocationController;
 use App\Http\Controllers\Admin\Erp\PaymentController;
-use App\Http\Controllers\Admin\Erp\PosDeviceController;
-use App\Http\Controllers\Admin\Erp\PosShiftController;
 use App\Http\Controllers\Admin\Erp\PosTransactionController;
 use App\Http\Controllers\Admin\Erp\PurchaseOrderController;
 use App\Http\Controllers\Admin\Erp\QuoteController;
@@ -362,6 +362,10 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
     Route::get('/settings', [SettingController::class, 'index'])->name('admin.settings.index');
     Route::put('/settings', [SettingController::class, 'update'])->name('admin.settings.update');
 
+    // Data Export (strict, audited)
+    Route::get('/data-export', [\App\Http\Controllers\Admin\DataExportController::class, 'index'])->name('admin.data-export.index');
+    Route::post('/data-export', [\App\Http\Controllers\Admin\DataExportController::class, 'export'])->name('admin.data-export.export')->middleware('throttle:3,60');
+
     // Chat Shop
     Route::get('/chat-shop', [ChatShopController::class, 'index'])->name('admin.chat-shop.index');
     Route::put('/chat-shop', [ChatShopController::class, 'update'])->name('admin.chat-shop.update');
@@ -506,7 +510,7 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
     // ========================================
     // Core
     Route::prefix('erp')->name('admin.erp.')->group(function () {
-        Route::prefix('core')->name('core.')->group(function () {
+        Route::prefix('master-data')->name('master-data.')->group(function () {
             // Companies
             Route::get('companies', [CompanyController::class, 'index'])->name('companies.index');
             Route::get('companies/create', [CompanyController::class, 'create'])->name('companies.create');
@@ -718,31 +722,10 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
 
         // POS
         Route::prefix('pos')->name('pos.')->group(function () {
-            // Devices
-            Route::get('devices', [PosDeviceController::class, 'index'])->name('devices.index');
-            Route::get('devices/create', [PosDeviceController::class, 'create'])->name('devices.create');
-            Route::post('devices', [PosDeviceController::class, 'store'])->name('devices.store');
-            Route::get('devices/{device}', [PosDeviceController::class, 'show'])->name('devices.show');
-            Route::get('devices/{device}/edit', [PosDeviceController::class, 'edit'])->name('devices.edit');
-            Route::put('devices/{device}', [PosDeviceController::class, 'update'])->name('devices.update');
-            Route::delete('devices/{device}', [PosDeviceController::class, 'destroy'])->name('devices.destroy');
-            Route::patch('devices/{device}/toggle-status', [PosDeviceController::class, 'toggleStatus'])->name('devices.toggle-status');
-            Route::post('devices/{device}/sync', [PosDeviceController::class, 'sync'])->name('devices.sync');
-
-            // Shifts
-            Route::get('shifts', [PosShiftController::class, 'index'])->name('shifts.index');
-            Route::get('shifts/create', [PosShiftController::class, 'create'])->name('shifts.create');
-            Route::post('shifts', [PosShiftController::class, 'store'])->name('shifts.store');
-            Route::get('shifts/get-device-status', [PosShiftController::class, 'getDeviceStatus'])->name('shifts.get-device-status');
-            Route::get('shifts/{shift}', [PosShiftController::class, 'show'])->name('shifts.show');
-            Route::post('shifts/{shift}/close', [PosShiftController::class, 'close'])->name('shifts.close');
-            Route::post('shifts/{shift}/reconcile', [PosShiftController::class, 'reconcile'])->name('shifts.reconcile');
-
             // Transactions
             Route::get('transactions', [PosTransactionController::class, 'index'])->name('transactions.index');
             Route::get('transactions/create', [PosTransactionController::class, 'create'])->name('transactions.create');
             Route::post('transactions', [PosTransactionController::class, 'store'])->name('transactions.store');
-            Route::get('transactions/get-active-shift', [PosTransactionController::class, 'getActiveShift'])->name('transactions.get-active-shift');
             Route::get('transactions/{transaction}', [PosTransactionController::class, 'show'])->name('transactions.show');
             Route::delete('transactions/{transaction}', [PosTransactionController::class, 'destroy'])->name('transactions.destroy');
             Route::post('transactions/{transaction}/void', [PosTransactionController::class, 'void'])->name('transactions.void');
@@ -757,7 +740,8 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
             Route::put('cash-drawers/{cashDrawer}', [CashDrawerController::class, 'update'])->name('cash-drawers.update');
             Route::delete('cash-drawers/{cashDrawer}', [CashDrawerController::class, 'destroy'])->name('cash-drawers.destroy');
             Route::patch('cash-drawers/{cashDrawer}/toggle-status', [CashDrawerController::class, 'toggleStatus'])->name('cash-drawers.toggle-status');
-            Route::get('cash-drawers/{cashDrawer}/count', [CashDrawerController::class, 'count'])->name('cash-drawers.count');
+            Route::get('cash-drawers/{cashDrawer}/count', [CashDrawerController::class, 'countForm'])->name('cash-drawers.count');
+            Route::post('cash-drawers/{cashDrawer}/count', [CashDrawerController::class, 'count'])->name('cash-drawers.count.submit');
         });
     });
 });

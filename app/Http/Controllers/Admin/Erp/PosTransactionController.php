@@ -3,13 +3,11 @@
 namespace App\Http\Controllers\Admin\Erp;
 
 use App\Http\Controllers\Admin\BaseController;
-use App\Models\PosTransaction;
-use App\Models\PosDevice;
-use App\Models\PosShift;
-use App\Models\Customer;
-use App\Models\Product;
-use App\Models\PaymentMethod;
 use App\Models\Company;
+use App\Models\Customer;
+use App\Models\PaymentMethod;
+use App\Models\PosTransaction;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -17,60 +15,44 @@ class PosTransactionController extends BaseController
 {
     public function index(Request $request)
     {
-        $query = PosTransaction::with(['device.location', 'shift.cashier', 'customer', 'paymentMethod', 'createdBy'])
-            ->orderByDesc('transaction_date')
+        $query = PosTransaction::with(['paymentMethod'])
             ->orderByDesc('created_at');
 
-        if ($request->filled('device_id')) {
-            $query->where('device_id', $request->device_id);
-        }
-        if ($request->filled('shift_id')) {
-            $query->where('shift_id', $request->shift_id);
-        }
-        if ($request->filled('customer_id')) {
-            $query->where('customer_id', $request->customer_id);
-        }
         if ($request->filled('type')) {
             $query->where('type', $request->type);
         }
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
+        if ($request->filled('payment_method_id')) {
+            $query->where('payment_method_id', $request->payment_method_id);
         }
         if ($request->filled('date_from')) {
-            $query->whereDate('transaction_date', '>=', $request->date_from);
+            $query->whereDate('created_at', '>=', $request->date_from);
         }
         if ($request->filled('date_to')) {
-            $query->whereDate('transaction_date', '<=', $request->date_to);
+            $query->whereDate('created_at', '<=', $request->date_to);
         }
 
         $transactions = $query->paginate(25)->withQueryString();
-        $devices = PosDevice::where('is_active', true)->with('location')->get(['_id', 'name', 'device_code']);
-        $customers = Customer::where('is_active', true)->get(['_id', 'name', 'email']);
         $types = ['sale', 'return', 'refund', 'void', 'payment'];
         $statuses = ['pending', 'completed', 'cancelled', 'refunded'];
 
-        return view('admin.erp.pos.transactions.index', compact('transactions', 'devices', 'customers', 'types', 'statuses'));
+        return view('admin.erp.pos.transactions.index', compact('transactions', 'types', 'statuses'));
     }
 
     public function create()
     {
-        $devices = PosDevice::where('is_active', true)->where('status', 'active')->with('location')->get(['_id', 'name', 'device_code']);
-        $shifts = PosShift::where('status', 'open')->with('device', 'cashier')->get(['_id', 'device_id', 'cashier_id']);
         $customers = Customer::where('is_active', true)->get(['_id', 'name', 'email']);
         $products = Product::where('is_active', true)->get(['_id', 'name', 'sku', 'sale_price']);
         $paymentMethods = PaymentMethod::where('is_active', true)->get(['_id', 'name', 'code']);
         $companies = Company::where('is_active', true)->get(['_id', 'name']);
         $types = ['sale', 'return', 'refund', 'void', 'payment'];
 
-        return view('admin.erp.pos.transactions.create', compact('devices', 'shifts', 'customers', 'products', 'paymentMethods', 'companies', 'types'));
+        return view('admin.erp.pos.transactions.create', compact('customers', 'products', 'paymentMethods', 'companies', 'types'));
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
             'company_id' => 'required|exists:companies,_id',
-            'device_id' => 'required|exists:pos_devices,_id',
-            'shift_id' => 'required|exists:pos_shifts,_id',
             'customer_id' => 'nullable|exists:customers,_id',
             'transaction_number' => 'required|string|max:50|unique:pos_transactions,transaction_number',
             'transaction_date' => 'required|date',
@@ -120,23 +102,20 @@ class PosTransactionController extends BaseController
                 ]);
             }
 
-            // Update shift expected cash
-            $shift = PosShift::findOrFail($validated['shift_id']);
-            $shift->increment('expected_cash', $validated['total_amount']);
-
             DB::commit();
 
             return redirect()->route('admin.erp.pos.transactions.show', $transaction)
                 ->with('success', 'POS Transaction created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to create POS Transaction: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to create POS Transaction: '.$e->getMessage());
         }
     }
 
     public function show(PosTransaction $transaction)
     {
-        $transaction->load(['device.location', 'shift.cashier', 'customer', 'paymentMethod', 'createdBy', 'lines.product']);
+        $transaction->load(['paymentMethod', 'invoice']);
 
         return view('admin.erp.pos.transactions.show', compact('transaction'));
     }
@@ -156,7 +135,7 @@ class PosTransactionController extends BaseController
 
     public function void(Request $request, PosTransaction $transaction)
     {
-        if (!in_array($transaction->status, ['pending', 'completed'])) {
+        if (! in_array($transaction->status, ['pending', 'completed'])) {
             return back()->with('error', 'Only pending or completed transactions can be voided.');
         }
 
@@ -177,7 +156,7 @@ class PosTransactionController extends BaseController
         }
 
         $validated = $request->validate([
-            'refund_amount' => 'required|numeric|min:0.01|max:' . $transaction->total_amount,
+            'refund_amount' => 'required|numeric|min:0.01|max:'.$transaction->total_amount,
             'payment_method_id' => 'required|exists:payment_methods,_id',
             'reason' => 'required|string',
         ]);
@@ -186,10 +165,8 @@ class PosTransactionController extends BaseController
         try {
             $refund = PosTransaction::create([
                 'company_id' => $transaction->company_id,
-                'device_id' => $transaction->device_id,
-                'shift_id' => $transaction->shift_id,
                 'customer_id' => $transaction->customer_id,
-                'transaction_number' => 'REF-' . $transaction->transaction_number,
+                'transaction_number' => 'REF-'.$transaction->transaction_number,
                 'transaction_date' => now()->toDateString(),
                 'type' => 'refund',
                 'status' => 'completed',
@@ -200,33 +177,18 @@ class PosTransactionController extends BaseController
                 'payment_method_id' => $validated['payment_method_id'],
                 'payment_amount' => -$validated['refund_amount'],
                 'change_amount' => 0,
-                'notes' => 'Refund for ' . $transaction->transaction_number . ': ' . $validated['reason'],
+                'notes' => 'Refund for '.$transaction->transaction_number.': '.$validated['reason'],
                 'refunded_transaction_id' => $transaction->_id,
                 'created_by' => auth()->id(),
             ]);
-
-            // Update shift expected cash
-            $shift = PosShift::findOrFail($transaction->shift_id);
-            $shift->decrement('expected_cash', $validated['refund_amount']);
 
             DB::commit();
 
             return back()->with('success', 'Refund processed successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to process refund: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to process refund: '.$e->getMessage());
         }
-    }
-
-    public function getActiveShift(Request $request)
-    {
-        $deviceId = $request->get('device_id');
-        $shift = PosShift::where('device_id', $deviceId)
-            ->where('status', 'open')
-            ->first();
-
-        return response()->json([
-            'shift' => $shift,
-        ]);
     }
 }

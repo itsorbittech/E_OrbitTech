@@ -31,6 +31,7 @@ class Customer extends PrefixedModel
         'code',
         'first_name',
         'last_name',
+        'name',
         'email',
         'phone',
         'contact_person',
@@ -96,6 +97,11 @@ class Customer extends PrefixedModel
     }
 
     public function getFullNameAttribute(): string
+    {
+        return trim($this->first_name.' '.$this->last_name);
+    }
+
+    public function getNameAttribute(): string
     {
         return trim($this->first_name.' '.$this->last_name);
     }

@@ -16,20 +16,17 @@ class JournalEntry extends PrefixedModel
 
     protected $fillable = [
         'company_id',
-        'entry_number',
-        'entry_date',
-        'reference_type',
-        'reference_id',
-        'reference_line_id',
-        'description',
+        'fiscal_period_id',
+        'ref_type',
+        'ref_id',
         'memo',
-        'status',
-        'total_debit',
-        'total_credit',
-        'currency',
-        'exchange_rate',
+        'entry_date',
         'posted_by',
+        'status',
         'posted_at',
+        'reversed_by',
+        'reversed_at',
+        'reversal_reason',
     ];
 
     protected function casts(): array

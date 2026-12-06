@@ -43,8 +43,8 @@
         </div>
     </a>
     <a href="{{ route('admin.shipping.zones.index') }}" class="bg-[var(--color-paper)] rounded-lg border hairline p-4 flex items-center gap-3 hover:border-[var(--color-red)] transition group">
-        <div class="w-10 h-10 rounded-lg bg-[#1B7A43]/10 flex items-center justify-center flex-shrink-0">
-            <i class="fa-solid fa-scale-balanced text-[#1B7A43]"></i>
+        <div class="w-10 h-10 rounded-lg bg-[var(--color-sale)]/10 flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-scale-balanced text-[var(--color-sale)]"></i>
         </div>
         <div class="min-w-0">
             <p class="text-xs text-[var(--color-steel)] uppercase tracking-wider">Rules</p>
@@ -79,8 +79,8 @@
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-2 flex-wrap">
                             <p class="text-sm font-medium text-[var(--color-ink)]">{{ $zone->name }}</p>
-                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded-full {{ $zone->is_active ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}">
-                                <span class="w-1.5 h-1.5 rounded-full {{ $zone->is_active ? 'bg-[#1B7A43]' : 'bg-[var(--color-steel)]' }}"></span>
+                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded-full {{ $zone->is_active ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}">
+                                <span class="w-1.5 h-1.5 rounded-full {{ $zone->is_active ? 'bg-[var(--color-sale)]' : 'bg-[var(--color-steel)]' }}"></span>
                                 {{ $zone->is_active ? 'Active' : 'Inactive' }}
                             </span>
                         </div>
@@ -134,8 +134,8 @@
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-2 flex-wrap">
                             <p class="text-sm font-medium text-[var(--color-ink)]">{{ $method->name }}</p>
-                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded-full {{ $method->is_active ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}">
-                                <span class="w-1.5 h-1.5 rounded-full {{ $method->is_active ? 'bg-[#1B7A43]' : 'bg-[var(--color-steel)]' }}"></span>
+                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded-full {{ $method->is_active ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}">
+                                <span class="w-1.5 h-1.5 rounded-full {{ $method->is_active ? 'bg-[var(--color-sale)]' : 'bg-[var(--color-steel)]' }}"></span>
                                 {{ $method->is_active ? 'Active' : 'Inactive' }}
                             </span>
                         </div>

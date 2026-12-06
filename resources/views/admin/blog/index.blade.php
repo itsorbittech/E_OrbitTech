@@ -13,7 +13,7 @@
 @endsection
 @section('content')
 @if(setting('blogs_enabled'))
-    <div class="bg-[#1B7A43]/10 border border-[#1B7A43]/30 text-[#1B7A43] px-4 py-3 rounded-lg text-sm flex items-center gap-2 mb-4">
+    <div class="bg-[var(--color-sale)]/10 border border-[var(--color-sale)]/30 text-[var(--color-sale)] px-4 py-3 rounded-lg text-sm flex items-center gap-2 mb-4">
         <i class="fa-solid fa-circle-info"></i>
         Blog section is visible on the storefront. Manage this in
         <a href="{{ route('admin.settings.index') }}" class="underline">Settings</a>.
@@ -32,8 +32,8 @@
         </form>
         <div class="flex gap-2">
             <a href="{{ route('admin.blogs.index') }}" class="px-3 py-2 rounded text-sm {{ !request('status') ? 'bg-[var(--color-red)] text-white' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)] hover:bg-[var(--color-line)]' }}">All</a>
-            <a href="{{ route('admin.blogs.index', ['status' => 'published']) }}" class="px-3 py-2 rounded text-sm {{ request('status') === 'published' ? 'bg-[#1B7A43] text-white' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)] hover:bg-[var(--color-line)]' }}">Published</a>
-            <a href="{{ route('admin.blogs.index', ['status' => 'draft']) }}" class="px-3 py-2 rounded text-sm {{ request('status') === 'draft' ? 'bg-[var(--color-paper-dim)] text-white' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)] hover:bg-[var(--color-line)]' }}">Draft</a>
+            <a href="{{ route('admin.blogs.index', ['status' => 'published']) }}" class="px-3 py-2 rounded text-sm {{ request('status') === 'published' ? 'bg-[var(--color-sale)] text-white' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)] hover:bg-[var(--color-line)]' }}">Published</a>
+            <a href="{{ route('admin.blogs.index', ['status' => 'draft']) }}" class="px-3 py-2 rounded text-sm {{ request('status') === 'draft' ? 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)] hover:bg-[var(--color-line)]' }}">Draft</a>
         </div>
     </div>
     <div class="overflow-x-auto">
@@ -60,16 +60,16 @@
                         </td>
                         <td class="px-6 py-4 text-sm text-[var(--color-steel)]">{{ $post->author?->name ?? '—' }}</td>
                         <td class="px-6 py-4">
-                            <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $post->status === 'published' ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]' }}">{{ ucfirst($post->status) }}</span>
+                            <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $post->status === 'published' ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]' }}">{{ ucfirst($post->status) }}</span>
                         </td>
                         <td class="px-6 py-4">
                             <form method="POST" action="{{ route('admin.blogs.toggle-show-on-site', $post) }}">
                                 @csrf @method('PATCH')
                                 <button type="submit" class="inline-flex items-center gap-2 text-xs">
-                                    <span class="relative inline-block w-9 h-5 rounded-full transition {{ $post->show_on_site ? 'bg-[#1B7A43]' : 'bg-[var(--color-line)]' }}">
+                                    <span class="relative inline-block w-9 h-5 rounded-full transition {{ $post->show_on_site ? 'bg-[var(--color-sale)]' : 'bg-[var(--color-line)]' }}">
                                         <span class="absolute top-0.5 {{ $post->show_on_site ? 'right-0.5' : 'left-0.5' }} w-4 h-4 bg-white rounded-full transition-all"></span>
                                     </span>
-                                    <span class="{{ $post->show_on_site ? 'text-[#1B7A43]' : 'text-[var(--color-steel)]' }}">{{ $post->show_on_site ? 'On' : 'Off' }}</span>
+                                    <span class="{{ $post->show_on_site ? 'text-[var(--color-sale)]' : 'text-[var(--color-steel)]' }}">{{ $post->show_on_site ? 'On' : 'Off' }}</span>
                                 </button>
                             </form>
                         </td>

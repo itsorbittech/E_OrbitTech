@@ -6,7 +6,6 @@ use App\Http\Controllers\Admin\BaseController;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderLine;
 use App\Models\Supplier;
-use App\Models\Location;
 use App\Models\Product;
 use App\Models\Company;
 use Illuminate\Http\Request;
@@ -17,7 +16,7 @@ class PurchaseOrderController extends BaseController
 {
     public function index(Request $request)
     {
-        $query = PurchaseOrder::with(['supplier', 'location', 'company', 'approvedBy'])
+        $query = PurchaseOrder::with(['supplier', 'company'])
             ->orderByDesc('created_at');
 
         if ($request->filled('supplier_id')) {
@@ -43,11 +42,10 @@ class PurchaseOrderController extends BaseController
     public function create()
     {
         $suppliers = Supplier::where('is_active', true)->get(['_id', 'name', 'code']);
-        $locations = Location::where('is_active', true)->get(['_id', 'name', 'code']);
         $companies = Company::where('is_active', true)->get(['_id', 'name']);
         $products = Product::where('is_active', true)->get(['_id', 'name', 'sku', 'sale_price']);
 
-        return view('admin.erp.purchasing.purchase-orders.create', compact('suppliers', 'locations', 'companies', 'products'));
+        return view('admin.erp.purchasing.purchase-orders.create', compact('suppliers', 'companies', 'products'));
     }
 
     public function store(Request $request)
@@ -55,13 +53,13 @@ class PurchaseOrderController extends BaseController
         $validated = $request->validate([
             'company_id' => 'required|exists:companies,_id',
             'supplier_id' => 'required|exists:suppliers,_id',
-            'location_id' => 'required|exists:locations,_id',
+            'po_number' => 'required|string|max:50|unique:purchase_orders,po_number',
             'order_date' => 'required|date',
-            'required_date' => 'nullable|date|after_or_equal:order_date',
+            'expected_date' => 'nullable|date|after_or_equal:order_date',
             'status' => 'required|in:draft,sent,confirmed,partial_received,received,cancelled',
-            'currency' => 'required|string|size:3',
-            'exchange_rate' => 'required|numeric|min:0.000001',
-            'notes' => 'nullable|string',
+            'currency' => 'nullable|string|size:3',
+            'exchange_rate' => 'nullable|numeric|min:0.000001',
+            'terms_conditions' => 'nullable|string',
             'lines' => 'required|array|min:1',
             'lines.*.product_id' => 'required|exists:products,_id',
             'lines.*.quantity' => 'required|numeric|min:0.01',
@@ -94,11 +92,16 @@ class PurchaseOrderController extends BaseController
             $validated['tax_amount'] = $taxAmount;
             $validated['discount_amount'] = $discountAmount;
             $validated['total_amount'] = $subtotal - $discountAmount + $taxAmount;
-            $validated['created_by'] = auth()->id();
+
+            if (! empty($validated['terms_conditions'])) {
+                $validated['terms_conditions'] = json_encode($validated['terms_conditions']);
+            } else {
+                unset($validated['terms_conditions']);
+            }
 
             $purchaseOrder = PurchaseOrder::create($validated);
 
-            foreach ($linesData as $index => $line) {
+            foreach ($linesData as $line) {
                 $lineSubtotal = $line['quantity'] * $line['unit_price'];
                 $lineDiscount = $lineSubtotal * ($line['discount_percent'] ?? 0) / 100;
                 $lineTaxable = $lineSubtotal - $lineDiscount;
@@ -107,13 +110,11 @@ class PurchaseOrderController extends BaseController
                 PurchaseOrderLine::create([
                     'po_id' => $purchaseOrder->_id,
                     'product_id' => $line['product_id'],
-                    'sequence' => $index + 1,
-                    'quantity' => $line['quantity'],
+                    'qty_ordered' => $line['quantity'],
                     'unit_price' => $line['unit_price'],
                     'discount_percent' => $line['discount_percent'] ?? 0,
                     'discount_amount' => $lineDiscount,
-                    'tax_percent' => $line['tax_percent'] ?? 0,
-                    'tax_amount' => $lineTax,
+                    'tax_rate' => ($line['tax_percent'] ?? 0) / 100,
                     'line_total' => $lineTaxable + $lineTax,
                 ]);
             }
@@ -124,31 +125,30 @@ class PurchaseOrderController extends BaseController
                 ->with('success', 'Purchase Order created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to create Purchase Order: ' . $e->getMessage());
+            return back()->withInput()->with('error', 'Failed to create Purchase Order.');
         }
     }
 
     public function show(PurchaseOrder $purchaseOrder)
     {
-        $purchaseOrder->load(['supplier', 'location', 'company', 'approvedBy', 'lines.product', 'goodsReceipts', 'bills']);
+        $purchaseOrder->load(['supplier', 'company', 'lines.product', 'goodsReceipts', 'bills']);
 
         return view('admin.erp.purchasing.purchase-orders.show', compact('purchaseOrder'));
     }
 
     public function edit(PurchaseOrder $purchaseOrder)
     {
-        if (!in_array($purchaseOrder->status, ['draft', 'sent'])) {
+        if (! in_array($purchaseOrder->status, ['draft', 'sent'])) {
             return back()->with('error', 'Only draft or sent orders can be edited.');
         }
 
         $suppliers = Supplier::where('is_active', true)->get(['_id', 'name', 'code']);
-        $locations = Location::where('is_active', true)->get(['_id', 'name', 'code']);
         $companies = Company::where('is_active', true)->get(['_id', 'name']);
         $products = Product::where('is_active', true)->get(['_id', 'name', 'sku', 'sale_price']);
 
         $purchaseOrder->load('lines.product');
 
-        return view('admin.erp.purchasing.purchase-orders.edit', compact('purchaseOrder', 'suppliers', 'locations', 'companies', 'products'));
+        return view('admin.erp.purchasing.purchase-orders.edit', compact('purchaseOrder', 'suppliers', 'companies', 'products'));
     }
 
     public function update(Request $request, PurchaseOrder $purchaseOrder)
@@ -160,13 +160,13 @@ class PurchaseOrderController extends BaseController
         $validated = $request->validate([
             'company_id' => 'required|exists:companies,_id',
             'supplier_id' => 'required|exists:suppliers,_id',
-            'location_id' => 'required|exists:locations,_id',
+            'po_number' => ['required', 'string', 'max:50', Rule::unique('purchase_orders', 'po_number')->ignore($purchaseOrder->_id, '_id')],
             'order_date' => 'required|date',
-            'required_date' => 'nullable|date|after_or_equal:order_date',
+            'expected_date' => 'nullable|date|after_or_equal:order_date',
             'status' => 'required|in:draft,sent,confirmed,partial_received,received,cancelled',
-            'currency' => 'required|string|size:3',
-            'exchange_rate' => 'required|numeric|min:0.000001',
-            'notes' => 'nullable|string',
+            'currency' => 'nullable|string|size:3',
+            'exchange_rate' => 'nullable|numeric|min:0.000001',
+            'terms_conditions' => 'nullable|string',
             'lines' => 'required|array|min:1',
             'lines.*.product_id' => 'required|exists:products,_id',
             'lines.*.quantity' => 'required|numeric|min:0.01',
@@ -200,11 +200,17 @@ class PurchaseOrderController extends BaseController
             $validated['discount_amount'] = $discountAmount;
             $validated['total_amount'] = $subtotal - $discountAmount + $taxAmount;
 
+            if (! empty($validated['terms_conditions'])) {
+                $validated['terms_conditions'] = json_encode($validated['terms_conditions']);
+            } else {
+                unset($validated['terms_conditions']);
+            }
+
             $purchaseOrder->update($validated);
 
             $purchaseOrder->lines()->delete();
 
-            foreach ($linesData as $index => $line) {
+            foreach ($linesData as $line) {
                 $lineSubtotal = $line['quantity'] * $line['unit_price'];
                 $lineDiscount = $lineSubtotal * ($line['discount_percent'] ?? 0) / 100;
                 $lineTaxable = $lineSubtotal - $lineDiscount;
@@ -213,13 +219,11 @@ class PurchaseOrderController extends BaseController
                 PurchaseOrderLine::create([
                     'po_id' => $purchaseOrder->_id,
                     'product_id' => $line['product_id'],
-                    'sequence' => $index + 1,
-                    'quantity' => $line['quantity'],
+                    'qty_ordered' => $line['quantity'],
                     'unit_price' => $line['unit_price'],
                     'discount_percent' => $line['discount_percent'] ?? 0,
                     'discount_amount' => $lineDiscount,
-                    'tax_percent' => $line['tax_percent'] ?? 0,
-                    'tax_amount' => $lineTax,
+                    'tax_rate' => ($line['tax_percent'] ?? 0) / 100,
                     'line_total' => $lineTaxable + $lineTax,
                 ]);
             }
@@ -230,7 +234,7 @@ class PurchaseOrderController extends BaseController
                 ->with('success', 'Purchase Order updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to update Purchase Order: ' . $e->getMessage());
+            return back()->withInput()->with('error', 'Failed to update Purchase Order.');
         }
     }
 
@@ -253,11 +257,7 @@ class PurchaseOrderController extends BaseController
             return back()->with('error', 'Only draft orders can be approved.');
         }
 
-        $purchaseOrder->update([
-            'status' => 'confirmed',
-            'approved_by' => auth()->id(),
-            'approved_at' => now(),
-        ]);
+        $purchaseOrder->update(['status' => 'confirmed']);
 
         return back()->with('success', 'Purchase Order approved successfully.');
     }

@@ -3,19 +3,20 @@
 namespace App\Http\Controllers\Admin\Erp;
 
 use App\Http\Controllers\Admin\BaseController;
-use App\Models\JournalEntry;
-use App\Models\JournalLine;
 use App\Models\Account;
 use App\Models\Company;
+use App\Models\JournalEntry;
+use App\Models\JournalLine;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
 
 class JournalEntryController extends BaseController
 {
+    protected const STATUSES = ['draft', 'posted', 'reversed'];
+
     public function index(Request $request)
     {
-        $query = JournalEntry::with(['company', 'createdBy', 'approvedBy'])
+        $query = JournalEntry::with(['company'])
             ->orderByDesc('entry_date')
             ->orderByDesc('created_at');
 
@@ -24,9 +25,6 @@ class JournalEntryController extends BaseController
         }
         if ($request->filled('status')) {
             $query->where('status', $request->status);
-        }
-        if ($request->filled('type')) {
-            $query->where('type', $request->type);
         }
         if ($request->filled('date_from')) {
             $query->whereDate('entry_date', '>=', $request->date_from);
@@ -37,10 +35,9 @@ class JournalEntryController extends BaseController
 
         $journalEntries = $query->paginate(25)->withQueryString();
         $companies = Company::where('is_active', true)->get(['_id', 'name']);
-        $statuses = ['draft', 'posted', 'reversed'];
-        $types = ['manual', 'purchase', 'sales', 'payment', 'receipt', 'adjustment', 'closing', 'opening'];
+        $statuses = self::STATUSES;
 
-        return view('admin.erp.accounting.journal-entries.index', compact('journalEntries', 'companies', 'statuses', 'types'));
+        return view('admin.erp.accounting.journal-entries.index', compact('journalEntries', 'companies', 'statuses'));
     }
 
     public function create()
@@ -48,37 +45,19 @@ class JournalEntryController extends BaseController
         $companies = Company::where('is_active', true)->get(['_id', 'name']);
         $accounts = Account::where('is_active', true)
             ->where('is_control', false)
-            ->whereHas('company', function ($q) {
-                $q->where('is_active', true);
-            })
+            ->whereHas('company', fn ($q) => $q->where('is_active', true))
             ->orderBy('code')
-            ->get(['_id', 'code', 'name', 'type', 'currency']);
-        $types = ['manual', 'purchase', 'sales', 'payment', 'receipt', 'adjustment', 'closing', 'opening'];
+            ->get(['_id', 'code', 'name', 'type']);
 
-        return view('admin.erp.accounting.journal-entries.create', compact('companies', 'accounts', 'types'));
+        return view('admin.erp.accounting.journal-entries.create', compact('companies', 'accounts'));
     }
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'company_id' => 'required|exists:companies,_id',
-            'entry_number' => 'required|string|max:50|unique:journal_entries,entry_number',
-            'entry_date' => 'required|date',
-            'type' => 'required|in:manual,purchase,sales,payment,receipt,adjustment,closing,opening',
-            'status' => 'required|in:draft,posted,reversed',
-            'description' => 'nullable|string',
-            'reference_type' => 'nullable|string|max:50',
-            'reference_id' => 'nullable|string|max:100',
-            'lines' => 'required|array|min:2',
-            'lines.*.account_id' => 'required|exists:accounts,_id',
-            'lines.*.side' => 'required|in:debit,credit',
-            'lines.*.amount' => 'required|numeric|min:0.01',
-            'lines.*.description' => 'nullable|string|max:255',
-        ]);
+        $validated = $this->validateEntry($request);
 
-        // Validate that debits equal credits
-        $totalDebits = collect($validated['lines'])->where('side', 'debit')->sum('amount');
-        $totalCredits = collect($validated['lines'])->where('side', 'credit')->sum('amount');
+        $totalDebits = collect($validated['lines'])->sum('debit');
+        $totalCredits = collect($validated['lines'])->sum('credit');
 
         if (abs($totalDebits - $totalCredits) > 0.01) {
             return back()->withInput()->with('error', 'Total debits must equal total credits.');
@@ -89,23 +68,8 @@ class JournalEntryController extends BaseController
             $linesData = $validated['lines'];
             unset($validated['lines']);
 
-            $validated['total_amount'] = $totalDebits;
-            $validated['created_by'] = auth()->id();
-
             $journalEntry = JournalEntry::create($validated);
-
-            foreach ($linesData as $index => $line) {
-                JournalLine::create([
-                    'journal_entry_id' => $journalEntry->_id,
-                    'account_id' => $line['account_id'],
-                    'sequence' => $index + 1,
-                    'side' => $line['side'],
-                    'amount' => $line['amount'],
-                    'currency' => $journalEntry->company->currency ?? 'PKR',
-                    'exchange_rate' => 1,
-                    'description' => $line['description'] ?? $journalEntry->description,
-                ]);
-            }
+            $this->createLines($journalEntry, $linesData);
 
             DB::commit();
 
@@ -113,13 +77,14 @@ class JournalEntryController extends BaseController
                 ->with('success', 'Journal Entry created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to create Journal Entry: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to create Journal Entry.');
         }
     }
 
     public function show(JournalEntry $journalEntry)
     {
-        $journalEntry->load(['company', 'createdBy', 'approvedBy', 'lines.account']);
+        $journalEntry->load(['company', 'lines.account']);
 
         return view('admin.erp.accounting.journal-entries.show', compact('journalEntry'));
     }
@@ -133,16 +98,13 @@ class JournalEntryController extends BaseController
         $companies = Company::where('is_active', true)->get(['_id', 'name']);
         $accounts = Account::where('is_active', true)
             ->where('is_control', false)
-            ->whereHas('company', function ($q) {
-                $q->where('is_active', true);
-            })
+            ->whereHas('company', fn ($q) => $q->where('is_active', true))
             ->orderBy('code')
-            ->get(['_id', 'code', 'name', 'type', 'currency']);
-        $types = ['manual', 'purchase', 'sales', 'payment', 'receipt', 'adjustment', 'closing', 'opening'];
+            ->get(['_id', 'code', 'name', 'type']);
 
         $journalEntry->load('lines.account');
 
-        return view('admin.erp.accounting.journal-entries.edit', compact('journalEntry', 'companies', 'accounts', 'types'));
+        return view('admin.erp.accounting.journal-entries.edit', compact('journalEntry', 'companies', 'accounts'));
     }
 
     public function update(Request $request, JournalEntry $journalEntry)
@@ -151,25 +113,10 @@ class JournalEntryController extends BaseController
             return back()->with('error', 'Only draft journal entries can be updated.');
         }
 
-        $validated = $request->validate([
-            'company_id' => 'required|exists:companies,_id',
-            'entry_number' => 'required|string|max:50|unique:journal_entries,entry_number,' . $journalEntry->_id . ',_id',
-            'entry_date' => 'required|date',
-            'type' => 'required|in:manual,purchase,sales,payment,receipt,adjustment,closing,opening',
-            'status' => 'required|in:draft,posted,reversed',
-            'description' => 'nullable|string',
-            'reference_type' => 'nullable|string|max:50',
-            'reference_id' => 'nullable|string|max:100',
-            'lines' => 'required|array|min:2',
-            'lines.*.account_id' => 'required|exists:accounts,_id',
-            'lines.*.side' => 'required|in:debit,credit',
-            'lines.*.amount' => 'required|numeric|min:0.01',
-            'lines.*.description' => 'nullable|string|max:255',
-        ]);
+        $validated = $this->validateEntry($request);
 
-        // Validate that debits equal credits
-        $totalDebits = collect($validated['lines'])->where('side', 'debit')->sum('amount');
-        $totalCredits = collect($validated['lines'])->where('side', 'credit')->sum('amount');
+        $totalDebits = collect($validated['lines'])->sum('debit');
+        $totalCredits = collect($validated['lines'])->sum('credit');
 
         if (abs($totalDebits - $totalCredits) > 0.01) {
             return back()->withInput()->with('error', 'Total debits must equal total credits.');
@@ -180,24 +127,9 @@ class JournalEntryController extends BaseController
             $linesData = $validated['lines'];
             unset($validated['lines']);
 
-            $validated['total_amount'] = $totalDebits;
-
             $journalEntry->update($validated);
-
             $journalEntry->lines()->delete();
-
-            foreach ($linesData as $index => $line) {
-                JournalLine::create([
-                    'journal_entry_id' => $journalEntry->_id,
-                    'account_id' => $line['account_id'],
-                    'sequence' => $index + 1,
-                    'side' => $line['side'],
-                    'amount' => $line['amount'],
-                    'currency' => $journalEntry->company->currency ?? 'PKR',
-                    'exchange_rate' => 1,
-                    'description' => $line['description'] ?? $journalEntry->description,
-                ]);
-            }
+            $this->createLines($journalEntry, $linesData);
 
             DB::commit();
 
@@ -205,7 +137,8 @@ class JournalEntryController extends BaseController
                 ->with('success', 'Journal Entry updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to update Journal Entry: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to update Journal Entry.');
         }
     }
 
@@ -222,7 +155,7 @@ class JournalEntryController extends BaseController
             ->with('success', 'Journal Entry deleted successfully.');
     }
 
-    public function post(Request $request, JournalEntry $journalEntry)
+    public function post(JournalEntry $journalEntry)
     {
         if ($journalEntry->status !== 'draft') {
             return back()->with('error', 'Only draft journal entries can be posted.');
@@ -247,30 +180,23 @@ class JournalEntryController extends BaseController
 
         DB::beginTransaction();
         try {
-            // Create reversal entry
             $reversal = JournalEntry::create([
                 'company_id' => $journalEntry->company_id,
-                'entry_number' => $journalEntry->entry_number . '-REV',
+                'ref_type' => 'journal_entry',
+                'ref_id' => $journalEntry->_id,
+                'memo' => 'Reversal of ' . $journalEntry->memo,
                 'entry_date' => $reversalDate,
-                'type' => 'adjustment',
                 'status' => 'posted',
-                'description' => 'Reversal of ' . $journalEntry->entry_number . ': ' . $journalEntry->description,
-                'reference_type' => 'journal_entry',
-                'reference_id' => $journalEntry->_id,
-                'total_amount' => $journalEntry->total_amount,
-                'created_by' => auth()->id(),
                 'posted_by' => auth()->id(),
                 'posted_at' => now(),
             ]);
 
-            // Reverse each line
             foreach ($journalEntry->lines as $line) {
                 JournalLine::create([
                     'journal_entry_id' => $reversal->_id,
                     'account_id' => $line->account_id,
-                    'sequence' => $line->sequence,
-                    'side' => $line->side === 'debit' ? 'credit' : 'debit',
-                    'amount' => $line->amount,
+                    'debit' => $line->credit,
+                    'credit' => $line->debit,
                     'currency' => $line->currency,
                     'exchange_rate' => $line->exchange_rate,
                     'description' => $line->description,
@@ -288,7 +214,40 @@ class JournalEntryController extends BaseController
             return back()->with('success', 'Journal Entry reversed successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Failed to reverse Journal Entry: ' . $e->getMessage());
+
+            return back()->with('error', 'Failed to reverse Journal Entry.');
+        }
+    }
+
+    private function validateEntry(Request $request): array
+    {
+        return $request->validate([
+            'company_id' => 'required|exists:companies,_id',
+            'ref_type' => 'required|string|max:50',
+            'ref_id' => 'nullable|string|max:36',
+            'memo' => 'nullable|string',
+            'entry_date' => 'required|date',
+            'status' => 'required|in:' . implode(',', self::STATUSES),
+            'lines' => 'required|array|min:2',
+            'lines.*.account_id' => 'required|exists:accounts,_id',
+            'lines.*.debit' => 'nullable|numeric|min:0',
+            'lines.*.credit' => 'nullable|numeric|min:0',
+            'lines.*.description' => 'nullable|string|max:255',
+        ]);
+    }
+
+    private function createLines(JournalEntry $journalEntry, array $lines): void
+    {
+        foreach ($lines as $line) {
+            JournalLine::create([
+                'journal_entry_id' => $journalEntry->_id,
+                'account_id' => $line['account_id'],
+                'debit' => $line['debit'] ?? 0,
+                'credit' => $line['credit'] ?? 0,
+                'currency' => 'PKR',
+                'exchange_rate' => 1,
+                'description' => $line['description'] ?? null,
+            ]);
         }
     }
 }

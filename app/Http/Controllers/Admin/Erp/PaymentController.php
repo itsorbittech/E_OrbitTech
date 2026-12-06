@@ -3,18 +3,17 @@
 namespace App\Http\Controllers\Admin\Erp;
 
 use App\Http\Controllers\Admin\BaseController;
+use App\Models\BankAccount;
+use App\Models\Bill;
+use App\Models\Company;
+use App\Models\CreditNote;
+use App\Models\Customer;
+use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\PaymentMethod;
-use App\Models\Company;
-use App\Models\Customer;
 use App\Models\Supplier;
-use App\Models\Invoice;
-use App\Models\Bill;
-use App\Models\BankAccount;
-use App\Models\CreditNote;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
 
 class PaymentController extends BaseController
 {
@@ -49,7 +48,7 @@ class PaymentController extends BaseController
         $paymentTypes = ['receivable', 'payable', 'refund', 'advance', 'adjustment'];
         $statuses = ['pending', 'completed', 'failed', 'cancelled', 'refunded'];
 
-        return view('admin.erp.core.payments.index', compact('payments', 'companies', 'paymentMethods', 'paymentTypes', 'statuses'));
+        return view('admin.erp.master-data.payments.index', compact('payments', 'companies', 'paymentMethods', 'paymentTypes', 'statuses'));
     }
 
     public function create()
@@ -57,14 +56,14 @@ class PaymentController extends BaseController
         $companies = Company::where('is_active', true)->get(['_id', 'name']);
         $customers = Customer::where('is_active', true)->get(['_id', 'name', 'email']);
         $suppliers = Supplier::where('is_active', true)->get(['_id', 'name', 'code']);
-        $invoices = Invoice::whereIn('status', ['sent', 'partially_paid', 'overdue'])->with('customer')->get(['_id', 'invoice_number', 'customer_id', 'balance_amount']);
-        $bills = Bill::whereIn('status', ['approved', 'partially_paid', 'overdue'])->with('supplier')->get(['_id', 'bill_number', 'supplier_id', 'balance_amount']);
-        $creditNotes = CreditNote::where('status', 'issued')->with('invoice.customer')->get(['_id', 'credit_number', 'invoice_id', 'total_amount']);
+        $invoices = Invoice::whereIn('status', ['sent', 'partially_paid', 'overdue'])->with('customer')->get(['_id', 'invoice_number', 'customer_id']);
+        $bills = Bill::whereIn('status', ['approved', 'partially_paid', 'overdue'])->with('supplier')->get(['_id', 'bill_number', 'supplier_id']);
+        $creditNotes = CreditNote::where('status', 'issued')->with('invoice.customer')->get(['_id', 'cn_number', 'invoice_id', 'total_amount']);
         $paymentMethods = PaymentMethod::where('is_active', true)->get(['_id', 'name', 'code']);
-        $bankAccounts = BankAccount::where('is_active', true)->with('company')->get(['_id', 'name', 'account_number', 'bank_name']);
+        $bankAccounts = BankAccount::where('is_active', true)->with('company')->get(['_id', 'account_title', 'account_number', 'bank_name']);
         $paymentTypes = ['receivable', 'payable', 'refund', 'advance', 'adjustment'];
 
-        return view('admin.erp.core.payments.create', compact('companies', 'customers', 'suppliers', 'invoices', 'bills', 'creditNotes', 'paymentMethods', 'bankAccounts', 'paymentTypes'));
+        return view('admin.erp.master-data.payments.create', compact('companies', 'customers', 'suppliers', 'invoices', 'bills', 'creditNotes', 'paymentMethods', 'bankAccounts', 'paymentTypes'));
     }
 
     public function store(Request $request)
@@ -158,11 +157,12 @@ class PaymentController extends BaseController
 
             DB::commit();
 
-            return redirect()->route('admin.erp.core.payments.show', $payment)
+            return redirect()->route('admin.erp.master-data.payments.show', $payment)
                 ->with('success', 'Payment recorded successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to record Payment: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to record Payment: '.$e->getMessage());
         }
     }
 
@@ -170,7 +170,7 @@ class PaymentController extends BaseController
     {
         $payment->load(['company', 'customer', 'supplier', 'invoice', 'bill', 'creditNote', 'paymentMethod', 'bankAccount', 'createdBy']);
 
-        return view('admin.erp.core.payments.show', compact('payment'));
+        return view('admin.erp.master-data.payments.show', compact('payment'));
     }
 
     public function edit(Payment $payment)
@@ -183,11 +183,11 @@ class PaymentController extends BaseController
         $customers = Customer::where('is_active', true)->get(['_id', 'name', 'email']);
         $suppliers = Supplier::where('is_active', true)->get(['_id', 'name', 'code']);
         $paymentMethods = PaymentMethod::where('is_active', true)->get(['_id', 'name', 'code']);
-        $bankAccounts = BankAccount::where('is_active', true)->with('company')->get(['_id', 'name', 'account_number', 'bank_name']);
+        $bankAccounts = BankAccount::where('is_active', true)->with('company')->get(['_id', 'account_title', 'account_number', 'bank_name']);
         $paymentTypes = ['receivable', 'payable', 'refund', 'advance', 'adjustment'];
         $statuses = ['pending', 'completed', 'failed', 'cancelled', 'refunded'];
 
-        return view('admin.erp.core.payments.edit', compact('payment', 'companies', 'customers', 'suppliers', 'paymentMethods', 'bankAccounts', 'paymentTypes', 'statuses'));
+        return view('admin.erp.master-data.payments.edit', compact('payment', 'companies', 'customers', 'suppliers', 'paymentMethods', 'bankAccounts', 'paymentTypes', 'statuses'));
     }
 
     public function update(Request $request, Payment $payment)
@@ -206,7 +206,7 @@ class PaymentController extends BaseController
             'credit_note_id' => 'nullable|exists:credit_notes,_id',
             'payment_method_id' => 'required|exists:payment_methods,_id',
             'bank_account_id' => 'nullable|exists:bank_accounts,_id',
-            'payment_number' => 'required|string|max:50|unique:payments,payment_number,' . $payment->_id . ',_id',
+            'payment_number' => 'required|string|max:50|unique:payments,payment_number,'.$payment->_id.',_id',
             'payment_date' => 'required|date',
             'amount' => 'required|numeric|min:0.01',
             'currency' => 'required|string|size:3',
@@ -221,11 +221,12 @@ class PaymentController extends BaseController
             $payment->update($validated);
             DB::commit();
 
-            return redirect()->route('admin.erp.core.payments.show', $payment)
+            return redirect()->route('admin.erp.master-data.payments.show', $payment)
                 ->with('success', 'Payment updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to update Payment: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to update Payment: '.$e->getMessage());
         }
     }
 
@@ -237,7 +238,7 @@ class PaymentController extends BaseController
 
         $payment->delete();
 
-        return redirect()->route('admin.erp.core.payments.index')
+        return redirect()->route('admin.erp.master-data.payments.index')
             ->with('success', 'Payment deleted successfully.');
     }
 
@@ -299,7 +300,8 @@ class PaymentController extends BaseController
             return back()->with('success', 'Payment completed successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Failed to complete Payment: ' . $e->getMessage());
+
+            return back()->with('error', 'Failed to complete Payment: '.$e->getMessage());
         }
     }
 
@@ -310,8 +312,8 @@ class PaymentController extends BaseController
 
         return response()->json([
             'balance_amount' => $invoice->balance_amount,
-            'total_amount' => $invoice->total_amount,
-            'paid_amount' => $invoice->paid_amount,
+            'total_amount' => $invoice->grand_total,
+            'paid_amount' => $invoice->grand_total - $invoice->balance_amount,
         ]);
     }
 
@@ -321,7 +323,7 @@ class PaymentController extends BaseController
         $bill = Bill::findOrFail($billId);
 
         return response()->json([
-            'balance_amount' => $bill->balance_amount,
+            'balance_amount' => $bill->total_amount - $bill->paid_amount,
             'total_amount' => $bill->total_amount,
             'paid_amount' => $bill->paid_amount,
         ]);

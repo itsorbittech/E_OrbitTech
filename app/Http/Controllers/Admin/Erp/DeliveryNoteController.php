@@ -3,16 +3,15 @@
 namespace App\Http\Controllers\Admin\Erp;
 
 use App\Http\Controllers\Admin\BaseController;
+use App\Models\Company;
+use App\Models\Customer;
 use App\Models\DeliveryNote;
 use App\Models\DeliveryNoteLine;
+use App\Models\Location;
 use App\Models\Order;
 use App\Models\OrderLine;
-use App\Models\Customer;
-use App\Models\Company;
-use App\Models\Location;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
 
 class DeliveryNoteController extends BaseController
 {
@@ -47,7 +46,7 @@ class DeliveryNoteController extends BaseController
     {
         $orderId = $request->get('order_id');
         $orders = Order::with('customer')
-            ->where('order_type', 'sales')
+            ->where('channel', 'sales')
             ->whereIn('status', ['confirmed', 'processing', 'ready_to_ship'])
             ->get(['_id', 'order_number', 'customer_id']);
 
@@ -83,7 +82,7 @@ class DeliveryNoteController extends BaseController
 
             $deliveryNote = DeliveryNote::create(array_merge($validated, [
                 'customer_id' => $order->customer_id,
-                'dn_number' => 'DN-' . now()->format('Ymd') . '-' . str_pad(DeliveryNote::whereDate('created_at', today())->count() + 1, 4, '0', STR_PAD_LEFT),
+                'dn_number' => 'DN-'.now()->format('Ymd').'-'.str_pad(DeliveryNote::whereDate('created_at', today())->count() + 1, 4, '0', STR_PAD_LEFT),
                 'created_by' => auth()->id(),
             ]));
 
@@ -126,7 +125,8 @@ class DeliveryNoteController extends BaseController
                 ->with('success', 'Delivery Note created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to create Delivery Note: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to create Delivery Note: '.$e->getMessage());
         }
     }
 
@@ -139,12 +139,12 @@ class DeliveryNoteController extends BaseController
 
     public function edit(DeliveryNote $deliveryNote)
     {
-        if (!in_array($deliveryNote->status, ['draft', 'partial'])) {
+        if (! in_array($deliveryNote->status, ['draft', 'partial'])) {
             return back()->with('error', 'Only draft or partial delivery notes can be edited.');
         }
 
         $orders = Order::with('customer')
-            ->where('order_type', 'sales')
+            ->where('channel', 'sales')
             ->whereIn('status', ['confirmed', 'processing', 'ready_to_ship'])
             ->get(['_id', 'order_number', 'customer_id']);
         $locations = Location::where('is_active', true)->get(['_id', 'name', 'code']);
@@ -157,7 +157,7 @@ class DeliveryNoteController extends BaseController
 
     public function update(Request $request, DeliveryNote $deliveryNote)
     {
-        if (!in_array($deliveryNote->status, ['draft', 'partial'])) {
+        if (! in_array($deliveryNote->status, ['draft', 'partial'])) {
             return back()->with('error', 'Only draft or partial delivery notes can be updated.');
         }
 
@@ -226,13 +226,14 @@ class DeliveryNoteController extends BaseController
                 ->with('success', 'Delivery Note updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to update Delivery Note: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to update Delivery Note: '.$e->getMessage());
         }
     }
 
     public function destroy(DeliveryNote $deliveryNote)
     {
-        if (!in_array($deliveryNote->status, ['draft', 'cancelled'])) {
+        if (! in_array($deliveryNote->status, ['draft', 'cancelled'])) {
             return back()->with('error', 'Only draft or cancelled delivery notes can be deleted.');
         }
 
@@ -246,21 +247,25 @@ class DeliveryNoteController extends BaseController
     public function getOrderLines(Request $request)
     {
         $orderId = $request->get('order_id');
-        $order = Order::with('lines.product')->findOrFail($orderId);
+        $order = Order::findOrFail($orderId);
 
-        $lines = $order->lines->map(function ($line) {
-            $delivered = $line->deliveryNoteLines()->sum('quantity');
-            return [
-                'id' => $line->_id,
-                'sequence' => $line->sequence,
-                'product' => $line->product,
-                'ordered' => $line->quantity,
-                'delivered' => $delivered,
-                'remaining' => $line->quantity - $delivered,
-            ];
-        })->filter(function ($line) {
-            return $line['remaining'] > 0;
-        })->values();
+        $lines = OrderLine::with('product')
+            ->where('order_id', $order->_id)
+            ->get()
+            ->map(function ($line, $index) {
+                $delivered = $line->deliveryNoteLines()->sum('qty_delivered');
+
+                return [
+                    'id' => $line->_id,
+                    'sequence' => $index + 1,
+                    'product' => $line->product,
+                    'ordered' => $line->qty_ordered,
+                    'delivered' => $delivered,
+                    'remaining' => $line->qty_ordered - $delivered,
+                ];
+            })->filter(function ($line) {
+                return $line['remaining'] > 0;
+            })->values();
 
         return response()->json($lines);
     }

@@ -2,16 +2,11 @@
 
 namespace App\Models;
 
-use App\Traits\PrefixedId;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PosShift extends PrefixedModel
 {
-    use SoftDeletes;
-
     protected $table = 'pos_shifts';
 
     protected $fillable = [
@@ -21,6 +16,7 @@ class PosShift extends PrefixedModel
         'status',
         'opened_at',
         'closed_at',
+        'closed_by',
         'opening_float',
         'expected_cash',
         'actual_cash',
@@ -29,6 +25,9 @@ class PosShift extends PrefixedModel
         'total_refunds',
         'transaction_count',
         'z_report',
+        'notes',
+        'reconciled_by',
+        'reconciled_at',
     ];
 
     protected function casts(): array
@@ -50,11 +49,6 @@ class PosShift extends PrefixedModel
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class, 'company_id', '_id');
-    }
-
-    public function posDevice(): BelongsTo
-    {
-        return $this->belongsTo(PosDevice::class, 'pos_device_id', '_id');
     }
 
     public function user(): BelongsTo

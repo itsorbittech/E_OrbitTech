@@ -140,13 +140,14 @@ class BatchController extends BaseController
     public function expiring(Request $request)
     {
         $days = $request->get('days', 30);
-        $expiringBatches = Batch::with(['product', 'location'])
+        $batches = Batch::with(['product', 'location'])
             ->where('expiry_date', '<=', now()->addDays($days))
             ->where('expiry_date', '>=', now())
             ->where('quantity', '>', 0)
             ->orderBy('expiry_date')
-            ->get();
+            ->paginate(25)
+            ->withQueryString();
 
-        return view('admin.erp.inventory.batches.expiring', compact('expiringBatches', 'days'));
+        return view('admin.erp.inventory.batches.expiring', compact('batches', 'days'));
     }
 }

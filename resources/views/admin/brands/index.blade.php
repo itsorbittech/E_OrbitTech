@@ -30,9 +30,9 @@
     @foreach($brandStats as $stat)
         @php
             $toneClasses = match ($stat['tone']) {
-                'success' => ['value' => 'text-[#1B7A43]', 'icon' => 'bg-[#1B7A43]/10 text-[#1B7A43]'],
+                'success' => ['value' => 'text-[var(--color-sale)]', 'icon' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]'],
                 'danger' => ['value' => 'text-[var(--color-red)]', 'icon' => 'bg-[var(--color-red)]/10 text-[var(--color-red)]'],
-                'warning' => ['value' => 'text-[#B45309]', 'icon' => 'bg-[#F59E0B]/10 text-[#B45309]'],
+                'warning' => ['value' => 'text-[var(--color-amber)]', 'icon' => 'bg-[var(--color-amber-light)]/10 text-[var(--color-amber)]'],
                 default => ['value' => 'text-[var(--color-ink)]', 'icon' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]'],
             };
         @endphp
@@ -132,7 +132,7 @@
                             @if($productCount > 0)
                                 <span class="font-medium text-[var(--color-ink)]">{{ number_format($productCount) }}</span>
                             @else
-                                <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full bg-[#F59E0B]/10 text-[#B45309]">
+                                <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full bg-[var(--color-amber-light)]/10 text-[var(--color-amber)]">
                                     <i class="fa-solid fa-triangle-exclamation text-[0.6rem]"></i>
                                     Unused
                                 </span>
@@ -143,8 +143,8 @@
                             <form method="POST" action="{{ route('admin.brands.toggleHome', $brand->getKey()) }}" class="inline">
                                 @csrf
                                 @method('PATCH')
-                                <button type="submit" class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full {{ $brand->show_on_home ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}" title="{{ $brand->show_on_home ? 'Click to hide from home page' : 'Click to show on home page' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $brand->show_on_home ? 'bg-[#1B7A43]' : 'bg-[var(--color-steel)]' }}"></span>
+                                <button type="submit" class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full {{ $brand->show_on_home ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}" title="{{ $brand->show_on_home ? 'Click to hide from home page' : 'Click to show on home page' }}">
+                                    <span class="w-1.5 h-1.5 rounded-full {{ $brand->show_on_home ? 'bg-[var(--color-sale)]' : 'bg-[var(--color-steel)]' }}"></span>
                                     {{ $brand->show_on_home ? 'On Home' : 'Hidden' }}
                                 </button>
                             </form>
