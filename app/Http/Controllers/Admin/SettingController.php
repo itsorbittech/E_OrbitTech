@@ -17,15 +17,15 @@ class SettingController extends Controller
 
         // Ensure theme color defaults are always present
         $defaultColors = [
-            'color_ink' => '#14171a',
-            'color_ink_soft' => '#40454b',
-            'color_paper' => '#faf9f6',
-            'color_paper_dim' => '#f0efe9',
-            'color_line' => '#dedcd4',
-            'color_steel' => '#6b6f76',
-            'color_red' => '#d6001c',
-            'color_red_dark' => '#a80016',
-            'color_sale' => '#1b7a43',
+            'color_ink' => '#211F20',
+            'color_ink_soft' => '#4a4a4a',
+            'color_paper' => '#FFFFFF',
+            'color_paper_dim' => '#f5f5f5',
+            'color_line' => '#e5e5e5',
+            'color_steel' => '#6b6b6b',
+            'color_red' => '#DE9500',
+            'color_red_dark' => '#FFB000',
+            'color_sale' => '#211F20',
         ];
 
         foreach ($defaultColors as $key => $default) {

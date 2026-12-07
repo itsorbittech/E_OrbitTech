@@ -151,7 +151,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const style = getComputedStyle(document.documentElement);
     const css = (name, fallback) => (style.getPropertyValue(name) || fallback).trim();
     const steel = css('--color-steel', '#6b6f76');
-    const red = css('--color-red', '#d6001c');
+    const red = css('--color-red', '#DE9500');
     const line = css('--color-line', '#dedcd4');
 
     new Chart(canvas.getContext('2d'), {

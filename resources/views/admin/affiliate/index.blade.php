@@ -337,9 +337,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const style = getComputedStyle(document.documentElement);
     const token = (name, fallback) => (style.getPropertyValue(name) || fallback).trim();
 
-    const ink = token('--color-ink', '#14171a');
+    const ink = token('--color-ink', '#211F20');
     const steel = token('--color-steel', '#6b6f76');
-    const red = token('--color-red', '#d6001c');
+    const red = token('--color-red', '#DE9500');
     const sale = token('--color-sale', '#1b7a43');
     const line = token('--color-line', '#dedcd4');
 

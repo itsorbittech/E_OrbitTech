@@ -19,23 +19,23 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-display: 'Space Grotesk', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
 
-    --color-ink: #14171a;
-    --color-ink-soft: #40454b;
-    --color-paper: #faf9f6;
-    --color-paper-dim: #f0efe9;
-    --color-line: #dedcd4;
-    --color-steel: #6b6f76;
-    --color-red: #d6001c;
-    --color-red-dark: #a80016;
-    --color-sale: #1b7a43;
-    --color-blue: #1e40af;
-    --color-blue-light: #3b82f6;
-    --color-purple: #7c3aed;
-    --color-purple-light: #a855f7;
-    --color-amber: #b45309;
-    --color-amber-light: #f59e0b;
-    --color-gray: #52525b;
-    --color-gray-light: #71717a;
+    --color-ink: #211F20;
+    --color-ink-soft: #4a4a4a;
+    --color-paper: #FFFFFF;
+    --color-paper-dim: #f5f5f5;
+    --color-line: #e5e5e5;
+    --color-steel: #6b6b6b;
+    --color-red: #DE9500;
+    --color-red-dark: #FFB000;
+    --color-sale: #211F20;
+    --color-blue: #DE9500;
+    --color-blue-light: #FFB000;
+    --color-purple: #DE9500;
+    --color-purple-light: #FFB000;
+    --color-amber: #DE9500;
+    --color-amber-light: #FFB000;
+    --color-gray: #6b6b6b;
+    --color-gray-light: #9a9a9a;
 }
 
 @layer base {

@@ -265,9 +265,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const style = getComputedStyle(document.documentElement);
     const grid = (name, fallback) => (style.getPropertyValue(name) || fallback).trim();
 
-    const ink = grid('--color-ink', '#14171a');
+    const ink = grid('--color-ink', '#211F20');
     const steel = grid('--color-steel', '#6b6f76');
-    const red = grid('--color-red', '#d6001c');
+    const red = grid('--color-red', '#DE9500');
     const line = grid('--color-line', '#dedcd4');
 
     new Chart(canvas.getContext('2d'), {

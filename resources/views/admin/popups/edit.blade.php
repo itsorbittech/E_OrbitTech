@@ -67,8 +67,8 @@
             <div id="field-color" class="{{ in_array(old('type', $popup->type), ['solid_color', 'custom_html']) ? '' : 'hidden' }} bg-[var(--color-paper)] rounded-lg border p-6">
                 <h2 class="font-semibold text-[var(--color-ink)] mb-4">Background Color</h2>
                 <div class="flex items-center gap-3">
-                    <input type="color" id="color-picker" value="{{ old('color', $popup->color ?? '#D6001C') }}" class="w-12 h-10 rounded border cursor-pointer" @input="color = $event.target.value">
-                    <input type="text" name="color" id="color-hex" value="{{ old('color', $popup->color ?? '#D6001C') }}" placeholder="#D6001C" maxlength="7" class="w-32 border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)] @error('color') border-[var(--color-red)] @enderror" x-model="color">
+                    <input type="color" id="color-picker" value="{{ old('color', $popup->color ?? '#DE9500') }}" class="w-12 h-10 rounded border cursor-pointer" @input="color = $event.target.value">
+                    <input type="text" name="color" id="color-hex" value="{{ old('color', $popup->color ?? '#DE9500') }}" placeholder="#DE9500" maxlength="7" class="w-32 border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)] @error('color') border-[var(--color-red)] @enderror" x-model="color">
                     @error('color') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                 </div>
                 <div id="color-preview" class="mt-3 h-12 rounded-lg" :style="{ backgroundColor: color }"></div>
@@ -262,7 +262,7 @@ document.addEventListener('alpine:init', function () {
             subtitle: '{{ old('subtitle', $popup->subtitle) }}',
             title: '{{ old('title', $popup->title) }}',
             description: '{{ old('description', $popup->description) }}',
-            color: '{{ old('color', $popup->color ?? '#D6001C') }}',
+            color: '{{ old('color', $popup->color ?? '#DE9500') }}',
             overlayColor: '{{ old('overlay_color', $popup->overlay_color ?? '#000000') }}',
             imagePreview: '',
             customHtml: '{{ old('custom_html', $popup->custom_html ?? '') }}',

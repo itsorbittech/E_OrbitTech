@@ -113,11 +113,11 @@
                 <div id="field-color" class="hidden">
                     <label for="color-hex" class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Background Colour <span class="text-[var(--color-red)]">*</span> <span class="text-xs text-[var(--color-steel)]">(hex)</span></label>
                     <div class="flex items-center gap-3">
-                        <input type="color" id="color-picker" value="{{ old('color', $banner?->color ?? '#D6001C') }}" class="w-12 h-10 rounded border hairline cursor-pointer flex-shrink-0">
-                        <input type="text" name="color" id="color-hex" value="{{ old('color', $banner?->color ?? '#D6001C') }}" placeholder="#D6001C" maxlength="7" class="w-32 border hairline rounded-lg px-4 py-2.5 text-sm font-mono uppercase focus:ring-2 focus:ring-[var(--color-red)] @error('color') border-[var(--color-red)] @enderror">
+                        <input type="color" id="color-picker" value="{{ old('color', $banner?->color ?? '#DE9500') }}" class="w-12 h-10 rounded border hairline cursor-pointer flex-shrink-0">
+                        <input type="text" name="color" id="color-hex" value="{{ old('color', $banner?->color ?? '#DE9500') }}" placeholder="#DE9500" maxlength="7" class="w-32 border hairline rounded-lg px-4 py-2.5 text-sm font-mono uppercase focus:ring-2 focus:ring-[var(--color-red)] @error('color') border-[var(--color-red)] @enderror">
                     </div>
                     @error('color') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
-                    <div id="color-preview" class="mt-3 h-12 rounded-lg border hairline" style="background-color: {{ old('color', $banner?->color ?? '#D6001C') }}"></div>
+                    <div id="color-preview" class="mt-3 h-12 rounded-lg border hairline" style="background-color: {{ old('color', $banner?->color ?? '#DE9500') }}"></div>
                 </div>
 
                 <div id="field-url">

@@ -40,7 +40,7 @@
              data-popup-type="{{ $popup->type }}"
              data-popup-position="{{ $popup->position }}"
              data-popup-size="{{ $popup->size }}"
-             data-popup-color="{{ $popup->color ?? '#D6001C' }}"
+             data-popup-color="{{ $popup->color ?? '#DE9500' }}"
              data-popup-overlay-color="{{ $popup->overlay_color ?? '#000000' }}"
              data-popup-image="{{ $popup->image ? asset('storage/' . $popup->image) : '' }}"
              data-popup-cta-text="{{ e($popup->cta_text ?? '') }}"
@@ -71,7 +71,7 @@
                             <img src="{{ asset('storage/' . $popup->image) }}" alt="Preview" class="w-full h-full object-cover">
                         </div>
                     @elseif($popup->type === 'solid_color')
-                        <div class="w-20 h-12 rounded border" style="background-color: {{ $popup->color ?? '#D6001C' }}"></div>
+                        <div class="w-20 h-12 rounded border" style="background-color: {{ $popup->color ?? '#DE9500' }}"></div>
                     @else
                         <div class="w-20 h-12 rounded border bg-[var(--color-paper-dim)] flex items-center justify-center">
                             <svg class="w-4 h-4 text-[var(--color-steel)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 13h6m-3-3v6m-9 4a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10z"/></svg>

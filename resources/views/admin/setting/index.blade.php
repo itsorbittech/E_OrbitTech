@@ -319,13 +319,13 @@
                             <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Ink <span class="font-normal text-xs text-[var(--color-steel)]">Primary text</span> <span class="text-xs text-[var(--color-steel)]">--color-ink</span></label>
                             <div class="flex items-center gap-2">
                                 <div class="relative flex-1">
-                                    <input type="color" name="color_ink" value="{{ old('color_ink', $settings['color_ink'] ?? '#14171a') }}" class="absolute inset-0 w-full h-10 rounded-lg border hairline cursor-pointer opacity-0">
+                                    <input type="color" name="color_ink" value="{{ old('color_ink', $settings['color_ink'] ?? '#211F20') }}" class="absolute inset-0 w-full h-10 rounded-lg border hairline cursor-pointer opacity-0">
                                     <div class="absolute inset-0 flex items-center px-2 pointer-events-none">
-                                        <span class="color-hex text-xs font-mono text-[var(--color-ink)] bg-[var(--color-paper)]/50 px-1 rounded leading-none">{{ old('color_ink', $settings['color_ink'] ?? '#14171a') }}</span>
+                                        <span class="color-hex text-xs font-mono text-[var(--color-ink)] bg-[var(--color-paper)]/50 px-1 rounded leading-none">{{ old('color_ink', $settings['color_ink'] ?? '#211F20') }}</span>
                                     </div>
                                 </div>
                                 <div class="w-10 h-10 rounded-lg border hairline overflow-hidden flex-shrink-0">
-                                    <div class="w-full h-full" style="background-color: {{ old('color_ink', $settings['color_ink'] ?? '#14171a') }}"></div>
+                                    <div class="w-full h-full" style="background-color: {{ old('color_ink', $settings['color_ink'] ?? '#211F20') }}"></div>
                                 </div>
                             </div>
                             @error('color_ink') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
@@ -409,13 +409,13 @@
                             <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Red <span class="font-normal text-xs text-[var(--color-steel)]">Brand accent</span> <span class="text-xs text-[var(--color-steel)]">--color-red</span></label>
                             <div class="flex items-center gap-2">
                                 <div class="relative flex-1">
-                                    <input type="color" name="color_red" value="{{ old('color_red', $settings['color_red'] ?? '#d6001c') }}" class="absolute inset-0 w-full h-10 rounded-lg border hairline cursor-pointer opacity-0">
+                                    <input type="color" name="color_red" value="{{ old('color_red', $settings['color_red'] ?? '#DE9500') }}" class="absolute inset-0 w-full h-10 rounded-lg border hairline cursor-pointer opacity-0">
                                     <div class="absolute inset-0 flex items-center px-2 pointer-events-none">
-                                        <span class="color-hex text-xs font-mono text-[var(--color-ink)] bg-[var(--color-paper)]/50 px-1 rounded leading-none">{{ old('color_red', $settings['color_red'] ?? '#d6001c') }}</span>
+                                        <span class="color-hex text-xs font-mono text-[var(--color-ink)] bg-[var(--color-paper)]/50 px-1 rounded leading-none">{{ old('color_red', $settings['color_red'] ?? '#DE9500') }}</span>
                                     </div>
                                 </div>
                                 <div class="w-10 h-10 rounded-lg border hairline overflow-hidden flex-shrink-0">
-                                    <div class="w-full h-full" style="background-color: {{ old('color_red', $settings['color_red'] ?? '#d6001c') }}"></div>
+                                    <div class="w-full h-full" style="background-color: {{ old('color_red', $settings['color_red'] ?? '#DE9500') }}"></div>
                                 </div>
                             </div>
                             @error('color_red') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
@@ -424,13 +424,13 @@
                             <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Red Dark <span class="font-normal text-xs text-[var(--color-steel)]">Accent hover</span> <span class="text-xs text-[var(--color-steel)]">--color-red-dark</span></label>
                             <div class="flex items-center gap-2">
                                 <div class="relative flex-1">
-                                    <input type="color" name="color_red_dark" value="{{ old('color_red_dark', $settings['color_red_dark'] ?? '#a80016') }}" class="absolute inset-0 w-full h-10 rounded-lg border hairline cursor-pointer opacity-0">
+                                    <input type="color" name="color_red_dark" value="{{ old('color_red_dark', $settings['color_red_dark'] ?? '#FFB000') }}" class="absolute inset-0 w-full h-10 rounded-lg border hairline cursor-pointer opacity-0">
                                     <div class="absolute inset-0 flex items-center px-2 pointer-events-none">
-                                        <span class="color-hex text-xs font-mono text-[var(--color-ink)] bg-[var(--color-paper)]/50 px-1 rounded leading-none">{{ old('color_red_dark', $settings['color_red_dark'] ?? '#a80016') }}</span>
+                                        <span class="color-hex text-xs font-mono text-[var(--color-ink)] bg-[var(--color-paper)]/50 px-1 rounded leading-none">{{ old('color_red_dark', $settings['color_red_dark'] ?? '#FFB000') }}</span>
                                     </div>
                                 </div>
                                 <div class="w-10 h-10 rounded-lg border hairline overflow-hidden flex-shrink-0">
-                                    <div class="w-full h-full" style="background-color: {{ old('color_red_dark', $settings['color_red_dark'] ?? '#a80016') }}"></div>
+                                    <div class="w-full h-full" style="background-color: {{ old('color_red_dark', $settings['color_red_dark'] ?? '#FFB000') }}"></div>
                                 </div>
                             </div>
                             @error('color_red_dark') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
