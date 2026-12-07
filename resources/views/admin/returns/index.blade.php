@@ -8,7 +8,7 @@
         <h1 class="text-2xl font-bold text-[var(--color-ink)]">Returns</h1>
         <p class="text-sm text-[var(--color-steel)] mt-1">Customer return requests and their progress through review.</p>
     </div>
-    <a href="{{ route('admin.settings.index', ['#' => 'returns']) }}" class="bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)] px-4 py-2 rounded-lg text-sm font-medium hover:bg-[var(--color-line)] transition flex items-center gap-2">
+    <a href="{{ route('admin.returns.settings') }}" class="bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)] px-4 py-2 rounded-lg text-sm font-medium hover:bg-[var(--color-line)] transition flex items-center gap-2">
         <i class="fa-solid fa-gear mr-2"></i> Settings
     </a>
 </div>
