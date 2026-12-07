@@ -19,20 +19,16 @@ class PaymentMethodSeeder extends Seeder
                 'description' => 'Pay when you receive your order.',
             ],
             [
-                'name' => 'Online',
+                'name' => 'EasyPaisa / JazzCash / Bank Transfer',
                 'code' => 'online',
                 'is_cod' => false,
                 'is_active' => true,
-                'sort_order' => 1,
-                'description' => 'Pay securely online with Stripe.',
-                // Read from config(), not env(): this project runs with
-                // config:cache ON, so env() returns null here and the seeder
-                // would overwrite the live payment method with Stripe disabled
-                // and blank keys on every re-seed.
-                'stripe_enabled' => (bool) config('services.stripe.enabled', false),
-                'stripe_sandbox' => (bool) config('services.stripe.sandbox', true),
-                'stripe_publishable_key' => config('services.stripe.publishable_key'),
-                'stripe_secret_key' => config('services.stripe.secret_key'),
+                'sort_order' => 2,
+                'description' => 'Online card payments not accepted. Pay via EasyPaisa, JazzCash, or Pakistan bank transfer after shop/WhatsApp verification.',
+                'stripe_enabled' => false,
+                'stripe_sandbox' => false,
+                'stripe_publishable_key' => null,
+                'stripe_secret_key' => null,
             ],
         ];
 
