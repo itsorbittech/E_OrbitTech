@@ -9,7 +9,7 @@
         <p class="text-sm text-[var(--color-steel)] mt-1">Rates applied at checkout. Inactive rules are ignored.</p>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-        <a href="{{ route('admin.settings.index', ['#' => 'tax']) }}" class="bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)] px-4 py-2 rounded-lg text-sm font-medium hover:bg-[var(--color-line)] transition flex items-center gap-2">
+        <a href="{{ route('admin.tax.settings') }}" class="bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)] px-4 py-2 rounded-lg text-sm font-medium hover:bg-[var(--color-line)] transition flex items-center gap-2">
             <i class="fa-solid fa-gear mr-2"></i> Settings
         </a>
         <button type="button" data-action="openTaxRuleModal" class="bg-[var(--color-red)] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[var(--color-red-dark)] transition flex items-center">
