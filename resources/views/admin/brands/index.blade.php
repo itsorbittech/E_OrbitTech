@@ -150,6 +150,11 @@
                             </form>
                         </td>
                         <td class="px-6 py-4">
+                            <span class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full {{ $brand->is_active ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-red)]/10 text-[var(--color-red)]' }}">
+                                {{ $brand->is_active ? 'Active' : 'Inactive' }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">
                             <div class="flex items-center justify-end gap-3">
                                 <a href="{{ route('admin.brands.edit', $brand->getKey()) }}" class="text-[var(--color-red)] hover:text-[var(--color-red-dark)] text-sm">Edit</a>
                                 <form method="POST" action="{{ route('admin.brands.destroy', $brand->getKey()) }}" data-confirm="Delete &quot;{{ $brand->name }}&quot;?{{ $productCount > 0 ? ' It still has ' . $productCount . ' product(s), so this will be refused.' : '' }}" class="inline">
