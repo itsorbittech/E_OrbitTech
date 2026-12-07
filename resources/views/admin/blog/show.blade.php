@@ -19,7 +19,7 @@
             @if($blogPost->featured_image)
                 <img src="{{ asset('storage/' . $blogPost->featured_image) }}" class="w-full h-64 object-cover rounded-lg mb-4">
             @endif
-            <div class="text-sm text-[var(--color-ink-soft)] whitespace-pre-wrap">{{ $blogPost->content }}</div>
+            <div class="prose prose-sm max-w-none text-[var(--color-ink-soft)]">{!! $blogPost->content !!}</div>
         </div>
     </div>
     <div class="space-y-6">
