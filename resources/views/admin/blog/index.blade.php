@@ -6,9 +6,14 @@
         <h1 class="text-2xl font-bold text-[var(--color-ink)]">Blog Posts</h1>
         <p class="text-sm text-[var(--color-steel)] mt-1">Manage your blog content.</p>
     </div>
-    <a href="{{ route('admin.blogs.create') }}" class="bg-[var(--color-red)] text-white px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-[var(--color-red-dark)] transition">
-        <i class="fa-solid fa-plus mr-1"></i> New Post
-    </a>
+    <div class="flex gap-2">
+        <a href="{{ route('admin.blogs.settings') }}" class="bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)] px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-[var(--color-line)] transition flex items-center gap-2">
+            <i class="fa-solid fa-gear mr-1"></i> Settings
+        </a>
+        <a href="{{ route('admin.blogs.create') }}" class="bg-[var(--color-red)] text-white px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-[var(--color-red-dark)] transition">
+            <i class="fa-solid fa-plus mr-1"></i> New Post
+        </a>
+    </div>
 </div>
 @endsection
 @section('content')

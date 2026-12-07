@@ -412,6 +412,8 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
     ])->parameters(['blogs' => 'blogPost']);
     Route::patch('/blogs/{blogPost}/toggle-show-on-site', [BlogPostController::class, 'toggleShowOnSite'])->name('admin.blogs.toggle-show-on-site');
     Route::patch('/blogs/{blogPost}/toggle-featured', [BlogPostController::class, 'toggleFeatured'])->name('admin.blogs.toggle-featured');
+    Route::get('/blogs/settings', [BlogPostController::class, 'settings'])->name('admin.blogs.settings');
+    Route::put('/blogs/settings', [BlogPostController::class, 'updateSettings'])->name('admin.blogs.settings.update');
 
     // Notifications
     Route::get('/notifications', [NotificationController::class, 'index'])->name('admin.notifications.index');

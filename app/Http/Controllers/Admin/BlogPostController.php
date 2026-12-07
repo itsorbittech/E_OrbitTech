@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\BlogPost;
+use App\Models\Setting;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -142,6 +143,28 @@ class BlogPostController extends Controller
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string',
         ]);
+    }
+
+    public function settings()
+    {
+        $settings = [
+            'blogs_enabled' => setting('blogs_enabled', true),
+        ];
+
+        return view('admin.blog.settings', compact('settings'));
+    }
+
+    public function updateSettings(Request $request)
+    {
+        $request->validate([
+            'blogs_enabled' => 'nullable|boolean',
+        ]);
+
+        Setting::put('blogs_enabled', $request->boolean('blogs_enabled') ? '1' : '0', 'blog');
+        setting_forget();
+
+        return redirect()->route('admin.blogs.settings')
+            ->with('success', 'Blog settings saved successfully.');
     }
 
     protected function toStoreUtc($value): ?string

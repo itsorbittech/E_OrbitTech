@@ -76,7 +76,6 @@ class SettingController extends Controller
             'registration' => 'nullable|boolean',
             'email_verification' => 'nullable|boolean',
             'reviews_enabled' => 'nullable|boolean',
-            'blogs_enabled' => 'nullable|boolean',
         ]);
 
         $groupMap = [
@@ -122,7 +121,6 @@ class SettingController extends Controller
                 'registration',
                 'email_verification',
                 'reviews_enabled',
-                'blogs_enabled',
             ]);
 
             foreach ($textFields as $key => $value) {
@@ -137,7 +135,6 @@ class SettingController extends Controller
                 );
             }
 
-            Setting::put('blogs_enabled', $request->boolean('blogs_enabled') ? '1' : '0', 'blog');
 
             if ($request->hasFile('store_logo')) {
                 $path = $this->compression->compress($request->file('store_logo'), 400, 85)->store('settings', 'public');

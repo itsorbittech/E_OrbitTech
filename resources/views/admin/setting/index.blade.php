@@ -486,13 +486,6 @@
                         </div>
                         <input type="checkbox" name="reviews_enabled" value="1" {{ filter_var($settings['reviews_enabled'] ?? '', FILTER_VALIDATE_BOOLEAN) ? 'checked' : '' }} class="w-5 h-5 rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-2 focus:ring-[var(--color-red)] focus:ring-offset-0">
                     </label>
-                    <label class="flex items-center justify-between p-4 border rounded-lg hover:bg-[var(--color-paper-dim)] cursor-pointer transition-all">
-                        <div>
-                            <span class="text-sm font-medium text-[var(--color-ink-soft)]">Show Blog on Storefront</span>
-                            <p class="text-xs text-[var(--color-steel)]">Display the blog section at <code class="text-[10px] bg-[var(--color-paper-dim)] px-1 rounded">/blog</code>. Individual posts still need to be Published and marked "Show on site".</p>
-                        </div>
-                        <input type="checkbox" name="blogs_enabled" value="1" {{ filter_var($settings['blogs_enabled'] ?? '', FILTER_VALIDATE_BOOLEAN) ? 'checked' : '' }} class="w-5 h-5 rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-2 focus:ring-[var(--color-red)] focus:ring-offset-0">
-                    </label>
                 </div>
             </div>
 
