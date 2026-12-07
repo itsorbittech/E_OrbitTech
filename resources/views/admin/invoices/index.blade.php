@@ -5,6 +5,9 @@
 @section('header')
 <div class="flex items-center justify-between">
     <h1 class="text-2xl font-bold text-[var(--color-ink)]">Invoices</h1>
+    <a href="{{ route('admin.invoices.settings') }}" class="bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)] px-4 py-2 rounded-lg text-sm font-medium hover:bg-[var(--color-line)] transition flex items-center gap-2">
+        <i class="fa-solid fa-gear mr-2"></i> Settings
+    </a>
 </div>
 @endsection
 
