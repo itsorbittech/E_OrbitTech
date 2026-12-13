@@ -14,6 +14,7 @@ class CatalogCache
     public static function forgetCategories(): void
     {
         Cache::forget('categories.nav');
+        Cache::forget('categories.header');
         Cache::forget('categories.mobile');
         Cache::forget('categories.shop');
         Cache::forget('categories.search');

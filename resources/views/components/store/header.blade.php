@@ -116,7 +116,21 @@
                 <li><a href="{{ route('page.show', 'contact') }}" class="block px-4 py-3 hover:text-[var(--color-red)] whitespace-nowrap">Contact Us</a></li>
                 <span class="text-red-500">|</span>
                 <li><a href="{{ route('shop') }}" class="block px-4 py-3 hover:text-[var(--color-red)] font-medium whitespace-nowrap">All Products</a></li>
-                @foreach($navCats as $category)
+                @php
+                    $headerCats = \Illuminate\Support\Facades\Cache::remember('categories.header', 1440, function () {
+                        $query = \App\Models\Category::whereNull('parent_id')->where('is_active', true);
+                        // Column arrives with its migration; until a deployed
+                        // database has run it, fall back to showing every
+                        // top-level category (the previous behaviour).
+                        if (\Illuminate\Support\Facades\Schema::hasColumn('categories', 'show_in_header')) {
+                            $query->where('show_in_header', true);
+                        }
+
+                        return $query->get(['_id', 'name', 'slug'])->toArray();
+                    });
+                    $headerCats = is_array($headerCats) ? $headerCats : ($headerCats->toArray() ?? []);
+                @endphp
+                @foreach($headerCats as $category)
                     <li>
                         <a href="{{ route('category.show', $category['slug'] ?? ($category->slug ?? '#')) }}" class="block px-4 py-3 hover:text-[var(--color-red)] whitespace-nowrap">{{ $category['name'] ?? ($category->name ?? '') }}</a>
                     </li>

@@ -141,6 +141,18 @@
                         <span class="block text-xs text-[var(--color-steel)]">Top-level categories ticked here appear in the storefront home page grid. Unticking keeps the category in the catalogue and navigation.</span>
                     </span>
                 </label>
+
+                {{-- Only top-level categories are rendered in the header
+                     navigation bar, so this has no effect on a category with
+                     a parent. --}}
+                <label class="flex items-start gap-2 cursor-pointer">
+                    <input type="hidden" name="show_in_header" value="0">
+                    <input type="checkbox" name="show_in_header" value="1" @checked(old('show_in_header', $isEdit ? $category->show_in_header : true)) class="mt-0.5 rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)]">
+                    <span>
+                        <span class="block text-sm text-[var(--color-ink)]">Show in header top</span>
+                        <span class="block text-xs text-[var(--color-steel)]">Top-level categories ticked here appear in the storefront header navigation bar. Unticking keeps the category in the catalogue, home page grid and search.</span>
+                    </span>
+                </label>
             </div>
         </div>
 
