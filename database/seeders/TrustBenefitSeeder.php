@@ -43,6 +43,14 @@ class TrustBenefitSeeder extends Seeder
                 'is_active' => true,
                 'sort_order' => 4,
             ],
+            [
+                '_id' => (string) Str::uuid(),
+                'icon' => 'fa-solid fa-bolt',
+                'title' => 'Get Instant Quote Online',
+                'description' => 'Get your price quote instantly online',
+                'is_active' => true,
+                'sort_order' => 5,
+            ],
         ];
 
         foreach ($benefits as $benefit) {
