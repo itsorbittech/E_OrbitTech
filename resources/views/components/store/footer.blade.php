@@ -6,7 +6,7 @@
                 <span class="font-display text-white text-lg font-bold">{{ setting('store_name', config('app.name', '')) }}</span>
                 <span class="block h-[3px] w-8 bg-[var(--color-red)] mt-1 mb-4"></span>
                 <p class="text-sm mb-4">{{ setting('store_tagline', '') }}</p>
-                @php $footerPhone = setting('store_phone', '+92 300 1234567'); @endphp
+                @php $footerPhone = setting('store_phone', '+92 304 5080004'); @endphp
                 <div class="flex items-center gap-2 text-sm">
                     <i class="fa-solid fa-phone text-base text-[var(--color-red)]"></i>
                     <a href="tel:{{ preg_replace('/[^0-9+]/', '', $footerPhone) }}" class="hover:text-white transition">{{ $footerPhone }}</a>
