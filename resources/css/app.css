@@ -115,13 +115,21 @@
     }
 
     .nav-link:hover {
-        background-color: var(--color-paper-dim);
+        background-color: color-mix(in srgb, var(--color-red) 12%, transparent);
         color: var(--color-ink);
+    }
+
+    .nav-link:hover i {
+        color: var(--color-red);
     }
 
     .nav-link.active {
         background-color: var(--color-red);
-        color: #fff;
+        color: var(--color-ink);
+    }
+
+    .nav-link.active i {
+        color: var(--color-ink);
     }
 
     /* ---- Popup management ---- */

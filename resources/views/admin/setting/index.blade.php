@@ -21,14 +21,14 @@
         <aside class="w-64 flex-shrink-0">
             <nav class="sticky top-6 bg-[var(--color-paper)] rounded-lg border hairline p-3 space-y-1 max-h-[calc(100vh-8rem)] overflow-y-auto">
                 <p class="px-3 text-xs font-semibold text-[var(--color-steel)] uppercase tracking-wider mb-2">Settings</p>
-                <a href="#general" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-house mr-2 text-[var(--color-steel)]"></i> General</a>
-                <a href="#regional" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-globe mr-2 text-[var(--color-steel)]"></i> Regional</a>
-                <a href="#contact" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-location-dot mr-2 text-[var(--color-steel)]"></i> Contact &amp; Location</a>
-                <a href="#seo" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-magnifying-glass mr-2 text-[var(--color-steel)]"></i> SEO</a>
-                <a href="#social" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-share-nodes mr-2 text-[var(--color-steel)]"></i> Social Media</a>
-                <a href="#display" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-display mr-2 text-[var(--color-steel)]"></i> Display</a>
-                <a href="#theme" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-palette mr-2 text-[var(--color-steel)]"></i> Theme Colors</a>
-                <a href="#account" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-user-gear mr-2 text-[var(--color-steel)]"></i> Account Settings</a>
+                <a href="#general" class="nav-link flex items-center px-3 py-2 rounded-lg transition-colors"><i class="fa-solid fa-house mr-2 text-[var(--color-steel)]"></i> General</a>
+                <a href="#regional" class="nav-link flex items-center px-3 py-2 rounded-lg transition-colors"><i class="fa-solid fa-globe mr-2 text-[var(--color-steel)]"></i> Regional</a>
+                <a href="#contact" class="nav-link flex items-center px-3 py-2 rounded-lg transition-colors"><i class="fa-solid fa-location-dot mr-2 text-[var(--color-steel)]"></i> Contact &amp; Location</a>
+                <a href="#seo" class="nav-link flex items-center px-3 py-2 rounded-lg transition-colors"><i class="fa-solid fa-magnifying-glass mr-2 text-[var(--color-steel)]"></i> SEO</a>
+                <a href="#social" class="nav-link flex items-center px-3 py-2 rounded-lg transition-colors"><i class="fa-solid fa-share-nodes mr-2 text-[var(--color-steel)]"></i> Social Media</a>
+                <a href="#display" class="nav-link flex items-center px-3 py-2 rounded-lg transition-colors"><i class="fa-solid fa-display mr-2 text-[var(--color-steel)]"></i> Display</a>
+                <a href="#theme" class="nav-link flex items-center px-3 py-2 rounded-lg transition-colors"><i class="fa-solid fa-palette mr-2 text-[var(--color-steel)]"></i> Theme Colors</a>
+                <a href="#account" class="nav-link flex items-center px-3 py-2 rounded-lg transition-colors"><i class="fa-solid fa-user-gear mr-2 text-[var(--color-steel)]"></i> Account Settings</a>
             </nav>
         </aside>
 
@@ -408,28 +408,28 @@
                 <h2 class="font-semibold text-[var(--color-ink)] mb-1 flex items-center"><i class="fa-solid fa-user-gear mr-2 text-[var(--color-red)]"></i> Account Settings</h2>
                 <p class="text-xs text-[var(--color-steel)] mb-4">Customer registration and checkout options.</p>
                 <div class="space-y-3">
-                    <label class="flex items-center justify-between p-3 border rounded-lg hover:bg-[var(--color-paper-dim)] cursor-pointer">
+                    <label class="flex items-center justify-between p-3 border rounded-lg cursor-pointer">
                         <div>
                             <span class="text-sm font-medium text-[var(--color-ink-soft)]">Guest Checkout</span>
                             <p class="text-xs text-[var(--color-steel)]">Allow customers to order without an account.</p>
                         </div>
                         <input type="checkbox" name="guest_checkout" value="1" {{ filter_var($settings['guest_checkout'] ?? '', FILTER_VALIDATE_BOOLEAN) ? 'checked' : '' }} class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)]">
                     </label>
-                    <label class="flex items-center justify-between p-3 border rounded-lg hover:bg-[var(--color-paper-dim)] cursor-pointer">
+                    <label class="flex items-center justify-between p-3 border rounded-lg cursor-pointer">
                         <div>
                             <span class="text-sm font-medium text-[var(--color-ink-soft)]">Customer Registration</span>
                             <p class="text-xs text-[var(--color-steel)]">Allow new customers to create an account.</p>
                         </div>
                         <input type="checkbox" name="registration" value="1" {{ filter_var($settings['registration'] ?? '', FILTER_VALIDATE_BOOLEAN) ? 'checked' : '' }} class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)]">
                     </label>
-                    <label class="flex items-center justify-between p-4 border rounded-lg hover:bg-[var(--color-paper-dim)] cursor-pointer transition-all">
+                    <label class="flex items-center justify-between p-4 border rounded-lg cursor-pointer transition-all">
                         <div>
                             <span class="text-sm font-medium text-[var(--color-ink-soft)]">Email Verification</span>
                             <p class="text-xs text-[var(--color-steel)]">Require customers to verify their email.</p>
                         </div>
                         <input type="checkbox" name="email_verification" value="1" {{ filter_var($settings['email_verification'] ?? '', FILTER_VALIDATE_BOOLEAN) ? 'checked' : '' }} class="w-5 h-5 rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-2 focus:ring-[var(--color-red)] focus:ring-offset-0">
                     </label>
-                    <label class="flex items-center justify-between p-4 border rounded-lg hover:bg-[var(--color-paper-dim)] cursor-pointer transition-all">
+                    <label class="flex items-center justify-between p-4 border rounded-lg cursor-pointer transition-all">
                         <div>
                             <span class="text-sm font-medium text-[var(--color-ink-soft)]">Show Reviews</span>
                             <p class="text-xs text-[var(--color-steel)]">Display customer reviews on product pages and product cards.</p>
@@ -493,7 +493,7 @@
                 <div class="bg-[var(--color-paper)] rounded-lg max-w-4xl w-full mx-4 max-h-[90vh] flex flex-col overflow-hidden">
                     <div class="flex items-center justify-between p-4 border-b hairline">
                         <h3 class="font-semibold text-[var(--color-ink)]">Crop ${fieldName.charAt(0).toUpperCase() + fieldName.slice(1)}</h3>
-                        <button type="button" class="crop-close p-2 hover:bg-[var(--color-paper-dim)] rounded-full" aria-label="Close">
+                        <button type="button" class="crop-close p-2 rounded-full" aria-label="Close">
                             <i class="fa-solid fa-xmark text-xl"></i>
                         </button>
                     </div>
@@ -518,7 +518,7 @@
                             </div>
                         </div>
                         <div class="flex justify-end gap-3">
-                            <button type="button" class="crop-cancel px-4 py-2 border rounded-lg text-sm font-medium text-[var(--color-ink-soft)] hover:bg-[var(--color-paper-dim)]">Cancel</button>
+                            <button type="button" class="crop-cancel px-4 py-2 border rounded-lg text-sm font-medium text-[var(--color-ink-soft)]">Cancel</button>
                             <button type="button" class="crop-apply bg-[var(--color-red)] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[var(--color-red-dark)]">Apply Crop</button>
                         </div>
                     </div>
