@@ -1,0 +1,1 @@
+document.addEventListener(`click`,function(e){let t=e.target.closest(`[data-action]`);if(t)switch(t.dataset.action){case`reload`:e.preventDefault(),window.location.reload();break;case`history-back`:e.preventDefault(),window.history.length>1&&window.history.back()}});
