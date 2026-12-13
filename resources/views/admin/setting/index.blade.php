@@ -25,10 +25,6 @@
                 <a href="#regional" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-globe mr-2 text-[var(--color-steel)]"></i> Regional</a>
                 <a href="#contact" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-location-dot mr-2 text-[var(--color-steel)]"></i> Contact &amp; Location</a>
                 <a href="#seo" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-magnifying-glass mr-2 text-[var(--color-steel)]"></i> SEO</a>
-                <a href="#orders" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-shopping-cart mr-2 text-[var(--color-steel)]"></i> Order &amp; Inventory</a>
-                <a href="#shipping" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-truck mr-2 text-[var(--color-steel)]"></i> Shipping</a>
-                <a href="#tax" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-percent mr-2 text-[var(--color-steel)]"></i> Tax</a>
-                <a href="#returns" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-rotate-left mr-2 text-[var(--color-steel)]"></i> Returns</a>
                 <a href="#social" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-share-nodes mr-2 text-[var(--color-steel)]"></i> Social Media</a>
                 <a href="#display" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-display mr-2 text-[var(--color-steel)]"></i> Display</a>
                 <a href="#theme" class="nav-link flex items-center px-3 py-2 rounded-lg hover:bg-[var(--color-paper-dim)] transition-colors"><i class="fa-solid fa-palette mr-2 text-[var(--color-steel)]"></i> Theme Colors</a>
@@ -189,52 +185,6 @@
             </div>
 
 {{-- Order & Inventory --}}
-            <div class="bg-[var(--color-paper)] rounded-lg border p-6" id="orders">
-                <h2 class="font-semibold text-[var(--color-ink)] mb-1 flex items-center"><i class="fa-solid fa-shopping-cart mr-2 text-[var(--color-red)]"></i> Order & Inventory</h2>
-                <p class="text-xs text-[var(--color-steel)] mb-4">Order numbering and stock alerts.</p>
-                <div class="flex items-center justify-between">
-                    <span class="text-sm text-[var(--color-ink-soft)]">Order Prefix, Invoice Prefix, Low Stock Threshold</span>
-                    <a href="{{ route('admin.orders.settings') }}" class="text-[var(--color-red)] hover:underline text-sm font-medium flex items-center gap-1">
-                        Configure <i class="fa-solid fa-arrow-right"></i>
-                    </a>
-                </div>
-            </div>
-
-            {{-- Shipping --}}
-            <div class="bg-[var(--color-paper)] rounded-lg border p-6" id="shipping">
-                <h2 class="font-semibold text-[var(--color-ink)] mb-1 flex items-center"><i class="fa-solid fa-truck mr-2 text-[var(--color-red)]"></i> Shipping</h2>
-                <p class="text-xs text-[var(--color-steel)] mb-4">Default rates used when no zone/rule matches.</p>
-                <div class="flex items-center justify-between">
-                    <span class="text-sm text-[var(--color-ink-soft)]">Default Shipping Cost</span>
-                    <a href="{{ route('admin.shipping.settings') }}" class="text-[var(--color-red)] hover:underline text-sm font-medium flex items-center gap-1">
-                        Configure <i class="fa-solid fa-arrow-right"></i>
-                    </a>
-                </div>
-            </div>
-
-            {{-- Tax --}}
-            <div class="bg-[var(--color-paper)] rounded-lg border p-6" id="tax">
-                <h2 class="font-semibold text-[var(--color-ink)] mb-1 flex items-center"><i class="fa-solid fa-percent mr-2 text-[var(--color-red)]"></i> Tax</h2>
-                <p class="text-xs text-[var(--color-steel)] mb-4">Default tax rate used when no tax rule matches.</p>
-                <div class="flex items-center justify-between">
-                    <span class="text-sm text-[var(--color-ink-soft)]">Default Tax Rate (%)</span>
-                    <a href="{{ route('admin.tax.settings') }}" class="text-[var(--color-red)] hover:underline text-sm font-medium flex items-center gap-1">
-                        Configure <i class="fa-solid fa-arrow-right"></i>
-                    </a>
-                </div>
-            </div>
-
-            {{-- Returns --}}
-            <div class="bg-[var(--color-paper)] rounded-lg border p-6" id="returns">
-                <h2 class="font-semibold text-[var(--color-ink)] mb-1 flex items-center"><i class="fa-solid fa-rotate-left mr-2 text-[var(--color-red)]"></i> Returns</h2>
-                <p class="text-xs text-[var(--color-steel)] mb-4">Configure return settings for your store.</p>
-                <div class="flex items-center justify-between">
-                    <span class="text-sm text-[var(--color-ink-soft)]">Allow Returns</span>
-                    <a href="{{ route('admin.returns.settings') }}" class="text-[var(--color-red)] hover:underline text-sm font-medium flex items-center gap-1">
-                        Configure <i class="fa-solid fa-arrow-right"></i>
-                    </a>
-                </div>
-            </div>
 
             {{-- Social Media --}}
             <div class="bg-[var(--color-paper)] rounded-lg border p-6" id="social">
