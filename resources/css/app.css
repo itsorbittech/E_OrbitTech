@@ -152,7 +152,7 @@
     }
     .popup-type-card.is-selected {
         border-color: var(--color-red);
-        background-color: rgba(214, 0, 28, 0.04);
+        background-color: rgba(222, 149, 0, 0.04);
         box-shadow: 0 0 0 1px var(--color-red);
     }
 

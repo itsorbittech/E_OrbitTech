@@ -184,7 +184,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     label: 'Page Views',
                     data: @json($pageViews ?? []),
                     borderColor: red,
-                    backgroundColor: 'rgba(214, 0, 28, 0.08)',
+                    backgroundColor: 'rgba(222, 149, 0, 0.08)',
                     borderWidth: 2,
                     pointRadius: 0,
                     pointHoverRadius: 4,

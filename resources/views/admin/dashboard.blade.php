@@ -255,7 +255,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     label: 'Sales',
                     data: @json($monthlyValues ?? []),
                     borderColor: '#DE9500',
-                    backgroundColor: 'rgba(214, 0, 28, 0.08)',
+                    backgroundColor: 'rgba(222, 149, 0, 0.08)',
                     tension: 0.3,
                     fill: true,
                     borderWidth: 2,

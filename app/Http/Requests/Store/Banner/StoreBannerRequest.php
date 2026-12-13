@@ -33,7 +33,7 @@ class StoreBannerRequest extends FormRequest
         if ($position === 'sale') {
             $rules['color'] = ['required', 'string', 'max:7', function ($attribute, $value, $fail) {
                 if (! preg_match('/^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})$/', $value)) {
-                    $fail('Color must be a valid hex code (e.g. #D6001C).');
+                    $fail('Color must be a valid hex code (e.g. #DE9500).');
                 }
             }];
             $rules['title'] = 'required|string|max:255';
@@ -46,7 +46,7 @@ class StoreBannerRequest extends FormRequest
             $rules['subtitle'] = 'nullable|string|max:255';
             $rules['color'] = ['nullable', 'string', 'max:7', function ($attribute, $value, $fail) {
                 if ($value !== '' && $value !== null && ! preg_match('/^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})$/', $value)) {
-                    $fail('Color must be a valid hex code (e.g. #D6001C).');
+                    $fail('Color must be a valid hex code (e.g. #DE9500).');
                 }
             }];
             $rules['cta_text'] = 'nullable|string|max:255';
@@ -55,7 +55,7 @@ class StoreBannerRequest extends FormRequest
             $rules['image'] = 'required|image|mimes:jpeg,png,jpg,gif,webp|max:4096';
             $rules['color'] = ['nullable', 'string', 'max:7', function ($attribute, $value, $fail) {
                 if ($value !== '' && $value !== null && ! preg_match('/^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})$/', $value)) {
-                    $fail('Color must be a valid hex code (e.g. #D6001C).');
+                    $fail('Color must be a valid hex code (e.g. #DE9500).');
                 }
             }];
         }
@@ -91,8 +91,8 @@ class StoreBannerRequest extends FormRequest
             'image.mimes' => 'Image must be in JPEG, PNG, JPG, GIF, or WebP format.',
             'image.max' => 'Image must not exceed 4MB.',
             'color.required' => 'Background color is required for sale banners.',
-            'color.max' => 'Color must not exceed 7 characters (e.g. #D6001C).',
-            'color.regex' => 'Color must be a valid hex code (e.g. #D6001C).',
+            'color.max' => 'Color must not exceed 7 characters (e.g. #DE9500).',
+            'color.regex' => 'Color must be a valid hex code (e.g. #DE9500).',
             'url.url' => 'URL must be a valid URL.',
             'position.required' => 'Banner position is required.',
             'position.in' => 'Position must be one of: homepage, promotional, footer, sale.',

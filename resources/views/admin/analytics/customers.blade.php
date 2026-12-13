@@ -161,7 +161,7 @@ document.addEventListener('DOMContentLoaded', function() {
             datasets: [{
                 label: 'New Customers',
                 data: @json($newCustomersData ?? []),
-                backgroundColor: 'rgba(214, 0, 28, 0.55)',
+                backgroundColor: 'rgba(222, 149, 0, 0.55)',
                 hoverBackgroundColor: red,
                 borderColor: red,
                 borderWidth: 1,
