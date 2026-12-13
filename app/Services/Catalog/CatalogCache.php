@@ -24,6 +24,7 @@ class CatalogCache
     {
         Cache::forget('brands.shop');
         Cache::forget('brands.search');
+        Cache::forget('brands.header');
     }
 
     /**

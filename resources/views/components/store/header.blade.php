@@ -135,6 +135,28 @@
                         <a href="{{ route('category.show', $category['slug'] ?? ($category->slug ?? '#')) }}" class="block px-4 py-3 hover:text-[var(--color-red)] whitespace-nowrap">{{ $category['name'] ?? ($category->name ?? '') }}</a>
                     </li>
                 @endforeach
+                @php
+                    $headerBrands = \Illuminate\Support\Facades\Cache::remember('brands.header', 1440, function () {
+                        // Column arrives with its migration; until a deployed
+                        // database has run it, show no brands (previous behaviour).
+                        if (! \Illuminate\Support\Facades\Schema::hasColumn('brands', 'show_in_header')) {
+                            return [];
+                        }
+
+                        return \App\Models\Brand::where('is_active', true)
+                            ->where('show_in_header', true)
+                            ->orderBy('sort_order')
+                            ->orderBy('name')
+                            ->get(['_id', 'name', 'slug'])
+                            ->toArray();
+                    });
+                    $headerBrands = is_array($headerBrands) ? $headerBrands : ($headerBrands->toArray() ?? []);
+                @endphp
+                @foreach($headerBrands as $brand)
+                    <li>
+                        <a href="{{ route('brand.show', $brand['slug'] ?? ($brand->slug ?? '#')) }}" class="block px-4 py-3 hover:text-[var(--color-red)] whitespace-nowrap">{{ $brand['name'] ?? ($brand->name ?? '') }}</a>
+                    </li>
+                @endforeach
                 <li><a href="{{ route('shop', ['sort' => 'newest']) }}" class="block px-4 py-3 hover:text-[var(--color-red-dark)] whitespace-nowrap text-[var(--color-red)] font-semibold">New Arrivals</a></li>
             </ul>
         </div>
